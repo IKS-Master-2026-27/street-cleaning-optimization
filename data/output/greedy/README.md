@@ -2,14 +2,14 @@
 
 Solutions of the greedy baseline (`clipp/solver.py`, `--algorithm greedy`) on the hardened dataset
 (PR #25): 75% of street length mandatory, re-sized fleet, only large trucks, alpha 0.4 for the cities
-and 0.3 for A–E. They are kept in this folder because the file names are the same as for the earlier
-datasets, and `main.py` would write greedy solutions straight into `data/output/`.
+and 0.3 for A–E. They replace the earlier greedy solutions in this folder (still available in the
+git history).
 
 ```powershell
 python scripts/run_greedy.py data/input/hardened_instances/Presheva/instance.txt data/input/hardened_instances/Ulqini/instance.txt `
-    --output-dir data/output/hardened_instances/greedy --csv data/output/hardened_instances/greedy/results.csv
+    --output-dir data/output/greedy --csv data/output/greedy/results.csv
 python scripts/run_greedy.py data/input/hardened_instances/synthetic/instance_A.txt `
-    --output-dir data/output/hardened_instances/synthetic/greedy --csv data/output/hardened_instances/synthetic/greedy/results.csv
+    --output-dir data/output/greedy --csv data/output/greedy/results.csv
 ```
 
 Every solution is checked by the repository's validator (`clipp/validator.py`) and scored with
@@ -44,4 +44,4 @@ identical to the `greedy` rows of `data/input/hardened_instances/results_hardene
 
 Times were measured on one laptop (Python 3.14, run one after another) and include parsing and validation.
 
-Raw data (one line per run): `results.csv` and `../synthetic/greedy/results.csv`.
+Raw data (one line per run): `results.csv`.
