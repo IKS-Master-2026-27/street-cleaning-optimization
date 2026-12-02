@@ -4,6 +4,7 @@ Usage (from the repository root):
     python scripts/validate_solution.py <instance.txt> <solution.txt>
     python scripts/validate_solution.py --algorithm dp_memo      # all 15 instances
     python scripts/validate_solution.py --algorithm dp_memo --realistic   # 10 realistic cities
+    python scripts/validate_solution.py --algorithm dp_memo --dataset hardened
 
 Each file is checked twice: by the repository's validator (clipp/validator.py)
 and by the independent validator in clipp/dp/objective.py.
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from clipp.dp.io import problem_from_instance  # noqa: E402
+from run_realistic import DATASETS, instance_paths  # noqa: E402
 from clipp.dp.objective import evaluate, read_solution, to_repo_solution  # noqa: E402
 from clipp.parser import parse_instance  # noqa: E402
 from clipp.scoring import calculate_score  # noqa: E402
@@ -57,12 +59,20 @@ def main() -> int:
     parser.add_argument("--algorithm", help="folder name in data/output, e.g. dp_memo")
     parser.add_argument("--realistic", action="store_true",
                         help="check data/output/realistic_instances/<algorithm> instead")
+    parser.add_argument("--dataset", choices=sorted(DATASETS),
+                        help="check a dataset of scripts/run_realistic.py instead")
     args = parser.parse_args()
     if args.algorithm:
         output = ROOT / "data" / "output"
-        folder = (output / "realistic_instances" if args.realistic else output) / args.algorithm
+        if args.dataset:
+            source, folder = DATASETS[args.dataset]
+            paths = list(instance_paths(source).values())
+            folder = folder / args.algorithm
+        else:
+            folder = (output / "realistic_instances" if args.realistic else output) / args.algorithm
+            paths = instances(args.realistic)
         results = []
-        for inst in instances(args.realistic):
+        for inst in paths:
             sol = folder / f"{output_name(inst)}_solution.txt"
             if not sol.exists():
                 print(f"MISSING {sol}")
