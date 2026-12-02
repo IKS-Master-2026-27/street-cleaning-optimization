@@ -3,7 +3,9 @@
 `python main.py --algorithm dp-simple` is the normal way to run the solver;
 this tool adds the options and checks that main.py does not have:
 
-    python scripts/run_dp.py <instance> [--output-dir DIR]
+    python scripts/run_dp.py <instance> [<instance> ...] [--output-dir DIR] [--csv FILE]
+
+--csv appends one line per instance (status, score, time) to FILE.
 
 Every solution is checked twice (the repository's validator/scorer and the
 independent validator in clipp/dp/objective.py) and compared with the provable
@@ -12,6 +14,7 @@ a stored solution only if it is better.
 """
 
 import argparse
+import csv
 import sys
 import time
 from pathlib import Path
@@ -81,19 +84,52 @@ def run(path: str, method: str, output_dir: str | None,
     }
 
 
+CSV_FIELDS = ["instance", "algorithm", "status", "score", "coverage", "efficiency",
+              "upper_bound", "seconds", "note"]
+
+
+def log_row(path: Path, row: dict) -> None:
+    new = not path.exists()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("a", newline="") as handle:
+        writer = csv.DictWriter(handle, CSV_FIELDS)
+        if new:
+            writer.writeheader()
+        writer.writerow(row)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("instance")
+    parser.add_argument("instance", nargs="+")
     parser.add_argument("--output-dir", default=None,
                         help="default: data/output/dp_simple")
+    parser.add_argument("--csv", default=None, help="append one result line per instance")
     args = parser.parse_args()
     out = args.output_dir or str(ROOT / "data/output" / "dp_simple")
-    try:
-        result = run(args.instance, "simple", out)
-    except (OSError, ValueError) as exc:
-        print(f"ERROR: {exc}")
-        return 1
-    return 0 if result["valid"] else 1
+    ok = True
+    for path in args.instance:
+        name = Path(path).stem
+        if name == "instance":
+            name = f"{Path(path).parent.name}_instance"
+        row = {"instance": name, "algorithm": "dp-simple", "note": ""}
+        started = time.perf_counter()
+        try:
+            result = run(path, "simple", out)
+        except (OSError, ValueError) as exc:
+            print(f"ERROR: {exc}")
+            ok = False
+            row.update(status="FAILED", seconds=f"{time.perf_counter() - started:.1f}",
+                       note=f"{type(exc).__name__}: {exc}"[:300])
+        else:
+            ok &= result["valid"]
+            row.update(status="VALID" if result["valid"] else "INVALID",
+                       score=f"{result['score']:.6f}", coverage=f"{result['coverage']:.6f}",
+                       efficiency=f"{result['efficiency']:.6f}",
+                       upper_bound=f"{result['upper_bound']:.6f}",
+                       seconds=f"{result['seconds']:.1f}")
+        if args.csv:
+            log_row(Path(args.csv), row)
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":
