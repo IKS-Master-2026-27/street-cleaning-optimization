@@ -1,0 +1,16 @@
+date,algorithm,city,status,score,mandatory_cleaned,mandatory_total,vehicles,time_limit,max_route_time,seconds,note
+2026-12-02T21:44:36,dp-simple,instance_A,FAILED,,,16,4,26226,,0.0,"ValueError: mandatory streets unreachable within T: [1, 4, 21, 28]"
+2026-12-02T21:44:36,dp-simple,instance_B,FAILED,,,34,5,45000,,0.0,ValueError: no feasible split for any tour
+2026-12-02T21:44:36,dp-simple,instance_C,FAILED,,,80,6,65000,,0.1,ValueError: no feasible split for any tour
+2026-12-02T21:44:36,dp-simple,instance_D,FAILED,,,184,9,86400,,0.1,ValueError: no feasible split for any tour
+2026-12-02T21:44:36,dp-simple,instance_E,FAILED,,,356,12,86400,,0.6,ValueError: no feasible split for any tour
+2026-12-02T21:44:37,dp-memo,instance_A,FAILED,,,16,4,26226,,0.0,"ValueError: mandatory streets unreachable within T: [1, 4, 21, 28]"
+2026-12-02T21:44:37,dp-memo,instance_B,FAILED,,,34,5,45000,,0.3,ValueError: no feasible split for any tour
+2026-12-02T21:44:37,dp-memo,instance_C,FAILED,,,80,6,65000,,1.2,ValueError: no feasible split for any tour
+2026-12-02T21:44:39,dp-memo,instance_D,FAILED,,,184,9,86400,,5.6,ValueError: no feasible split for any tour
+2026-12-02T21:44:44,dp-memo,instance_E,FAILED,,,356,12,86400,,16.5,ValueError: no feasible split for any tour
+2026-12-02T21:45:01,dp-memo-ls,instance_A,FAILED,,,16,4,26226,,0.0,"ValueError: mandatory streets unreachable within T: [1, 4, 21, 28]"
+2026-12-02T21:45:01,dp-memo-ls,instance_B,FAILED,,,34,5,45000,,0.3,ValueError: no feasible split for any tour
+2026-12-02T21:45:02,dp-memo-ls,instance_C,FAILED,,,80,6,65000,,1.1,ValueError: no feasible split for any tour
+2026-12-02T21:45:03,dp-memo-ls,instance_D,FAILED,,,184,9,86400,,5.7,ValueError: no feasible split for any tour
+2026-12-02T21:45:08,dp-memo-ls,instance_E,FAILED,,,356,12,86400,,16.3,ValueError: no feasible split for any tour

@@ -193,6 +193,27 @@ valuable optional ones. The upper bound (1.0) only limits the fleet's total
 time, not the driving to far-away streets, so the 9–15% gap there is an
 overestimate.
 
+## Hardened instances (PR #25)
+
+The updated dataset (`data/input/hardened_instances/`) makes 75% of street
+length mandatory, re-sizes the fleet, uses only large trucks and sets alpha to
+0.4. All three solvers return valid solutions on all 10 cities and on the
+hardened A–E, cleaning every mandatory street:
+
+| Instance set | dp-simple | dp-memo | dp-memo-ls |
+|---|---:|---:|---:|
+| 10 cities | 0.479–0.485 | 0.479–0.485 | 0.479–0.485 |
+| A / B / C / D | 0.4911 / 0.4223 / 0.4287 / 0.4598 | same | same |
+| E | 0.4282 | 0.4381 | 0.4403 |
+
+On the cities every variant reaches the structural cap computed in
+`data/input/hardened_instances/README.md` (with an all-L fleet, streets that
+need less than 30 water waste water, so efficiency is bounded). Only E still
+separates the variants. On `data/input/syntetic_generated/` with halved T,
+instance A is infeasible (four mandatory streets cannot be reached and returned
+from within T) and the solvers find no valid split on B–E. Per-instance scores
+and run times: `data/output/hardened_instances/README.md`.
+
 ## Limitations
 
 * Optimality is proven per sub-problem, not globally (the problem is strongly
