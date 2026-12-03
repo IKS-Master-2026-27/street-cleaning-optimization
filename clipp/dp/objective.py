@@ -85,23 +85,46 @@ def evaluate(problem: Problem, routes: list[Route]) -> Evaluation:
     return Evaluation(score, coverage, efficiency, length, waste, tuple(errors))
 
 
-def read_solution(problem: Problem, path) -> list[Route]:
-    """Read a submission file (repository/official convention: n = number of moves)."""
+def read_solution(problem: Problem, path, *, strict: bool = False) -> list[Route]:
+    """Read a submission file, optionally requiring complete, unambiguous routes."""
     edge: dict[tuple[int, int], int] = {}
+    ambiguous: set[tuple[int, int]] = set()
     for j in range(problem.num_streets):
-        edge[(problem.a[j], problem.b[j])] = j
-        if problem.direction[j] == 2:
-            edge[(problem.b[j], problem.a[j])] = j
+        a, b = problem.a[j], problem.b[j]
+        moves = [(a, b), (b, a)] if problem.direction[j] == 2 and a != b else [(a, b)]
+        for move in moves:
+            if strict and move in edge:
+                ambiguous.add(move)
+            edge[move] = j
     with open(path, encoding="utf-8") as source:
         lines = source.read().split("\n")
     count = int(lines[0])
+    if strict and count != problem.num_vehicles:
+        raise ValueError(f"Expected {problem.num_vehicles} routes, got {count}")
     routes, row = [], 1
     for v in range(count):
+        if strict and row + 2 >= len(lines):
+            raise ValueError(f"Vehicle {v}: incomplete route record")
         nodes = list(map(int, lines[row + 1].split()))
         cleaned = list(map(int, lines[row + 2].split()))
+        if strict:
+            steps = int(lines[row])
+            if steps < 0 or len(nodes) != steps + 1:
+                raise ValueError(f"Vehicle {v}: {steps} steps but {len(nodes)} junctions")
+            if any(not 0 <= node < problem.num_junctions for node in nodes):
+                raise ValueError(f"Vehicle {v}: invalid junction ID")
         row += 3
-        streets = [edge.get((u, w), -1) for u, w in zip(nodes, nodes[1:])]
+        streets = []
+        for u, w in zip(nodes, nodes[1:]):
+            if (u, w) in ambiguous:
+                raise ValueError(f"Vehicle {v}: multiple streets for move {u}->{w}")
+            street_id = edge.get((u, w), -1)
+            if strict and street_id == -1:
+                raise ValueError(f"Vehicle {v}: no street for move {u}->{w}")
+            streets.append(street_id)
         routes.append(Route(v, problem.capacities[v], nodes, streets, cleaned))
+    if strict and any(line.strip() for line in lines[row:]):
+        raise ValueError("Unexpected content after final route")
     return routes
 
 
