@@ -3,6 +3,7 @@
 import json
 import os
 from pathlib import Path
+import sys
 
 import pandas as pd
 import plotly.express as px
@@ -32,10 +33,16 @@ from instancelab.adapters import (
     shared_repository_fingerprint,
 )
 from instancelab.analysis import FeatureTable
+from instancelab.adapters.shared_repository import results_root, solution_file_name
 from instancelab.timing import attach_execution_times, read_timing_csv, stale_timings
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
+if str(PROJECT_ROOT.parents[1]) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT.parents[1]))
+
+from clipp.route_report import load_saved_routes, measure_routes
+
 DEFAULT_TIMING_CSV = PROJECT_ROOT / "results" / "timing" / "results.csv"
 DEFAULT_TIMING_CSVS = {
     "realistic": PROJECT_ROOT / "results" / "timing_realistic" / "results.csv",
@@ -52,6 +59,92 @@ def file_fingerprint(paths) -> tuple[tuple[str, int, int], ...]:
             status = path.stat()
             fingerprint.append((str(path), status.st_size, status.st_mtime_ns))
     return tuple(fingerprint)
+
+
+def show_route_report(repository_path, dataset, sources):
+    st.subheader("Route report")
+    output = results_root(repository_path, dataset)
+    solutions = {}
+    for source in sources:
+        name = solution_file_name(source)
+        matches = {
+            path.parent.name: path for path in sorted(output.glob(f"*/{name}"))
+            if path.is_file() and not path.parent.name.endswith("_8h")
+        }
+        if dataset == "legacy" and (output / name).is_file():
+            matches["greedy (local)"] = output / name
+        if matches:
+            solutions[source.name] = (source.path, matches)
+    if not solutions:
+        st.info("No saved solutions are available for this instance set.")
+        return
+
+    instance_column, algorithm_column = st.columns(2)
+    name = instance_column.selectbox("Report instance", tuple(solutions))
+    instance_path, matches = solutions[name]
+    algorithm = algorithm_column.selectbox("Report solution", tuple(matches))
+    try:
+        instance, solution = load_saved_routes(instance_path, matches[algorithm])
+        routes = measure_routes(instance, solution)
+    except (OSError, ValueError, KeyError) as error:
+        st.error(f"Could not build the route report: {error}")
+        return
+
+    mandatory = {street_id for _, metrics in routes for street_id in metrics.mandatory}
+    optional = {street_id for _, metrics in routes for street_id in metrics.optional}
+    mandatory_total = sum(street.category == "M" for street in instance.streets)
+    optional_total = sum(street.category == "O" for street in instance.streets)
+    distance, work, required, additional = st.columns(4)
+    distance.metric("Fleet distance", f"{sum(m.distance for _, m in routes):,} m")
+    work.metric("Fleet work time", f"{sum(m.work_time for _, m in routes):,} s")
+    required.metric("Mandatory streets cleaned", f"{len(mandatory):,}/{mandatory_total:,}")
+    additional.metric("Optional streets cleaned", f"{len(optional):,}/{optional_total:,}")
+    st.caption(
+        f"Depot {instance.depot} · Work limit {instance.max_time:,} s per vehicle. "
+        "Distance uses the lengths in the instance. Cleaning is assigned to the first traversal "
+        "of each street listed as cleaned by the vehicle."
+    )
+
+    table = pd.DataFrame([
+        {
+            "Route": index,
+            "Vehicle": route.vehicle_id,
+            "Type": route.vehicle_type,
+            "Distance (m)": metrics.distance,
+            "Work (s)": metrics.work_time,
+            "Cleaning (s)": metrics.cleaning_time,
+            "Movement without cleaning (s)": metrics.movement_time,
+            "Mandatory cleaned": len(metrics.mandatory),
+            "Optional cleaned": len(metrics.optional),
+            "Depot status": metrics.depot_status.capitalize(),
+            "Start": route.junctions[0],
+            "End": route.junctions[-1],
+            "Within work limit": metrics.work_time <= instance.max_time,
+        }
+        for index, (route, metrics) in enumerate(routes, start=1)
+    ])
+    st.dataframe(table, hide_index=True, width="stretch")
+    if routes:
+        index = st.selectbox(
+            "Route details", range(len(routes)),
+            format_func=lambda i: f"Route {i + 1} · Vehicle {routes[i][0].vehicle_id}",
+        )
+        _, metrics = routes[index]
+        st.write("**Mandatory street IDs**", ", ".join(map(str, metrics.mandatory)) or "None")
+        st.write("**Optional street IDs**", ", ".join(map(str, metrics.optional)) or "None")
+        if metrics.depot_status == "returned" and (metrics.mandatory or metrics.optional):
+            st.write(
+                "**After the last inferred cleaning** "
+                f"{metrics.distance_after_last_cleaning:,} m and {metrics.time_after_last_cleaning:,} s to the depot"
+            )
+    export = table.assign(**{
+        "Mandatory street IDs": [" ".join(map(str, m.mandatory)) for _, m in routes],
+        "Optional street IDs": [" ".join(map(str, m.optional)) for _, m in routes],
+    })
+    st.download_button(
+        "Download route report (CSV)", export.to_csv(index=False),
+        file_name=f"{name}_{algorithm}_routes.csv", mime="text/csv",
+    )
 
 
 st.set_page_config(
@@ -335,6 +428,7 @@ metric_4.metric(
     interpretation_tab,
     validation_tab,
     performance_tab,
+    route_report_tab,
 ) = st.tabs(
     (
         "Instance space",
@@ -343,8 +437,12 @@ metric_4.metric(
         "Interpretation",
         "Scientific validation",
         "Algorithm performance",
+        "Route report",
     )
 )
+
+with route_report_tab:
+    show_route_report(repository_path, dataset, sources)
 
 with space_tab:
     st.subheader("2D PCA instance space")

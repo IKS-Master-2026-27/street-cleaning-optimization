@@ -101,6 +101,30 @@ class DashboardTests(unittest.TestCase):
         self.assertIn("Timed published pairs", metrics)
         self.assertIn("Execution time", [header.value for header in app.subheader])
 
+    def test_renders_route_report_for_one_saved_solution(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            for letter, text in zip("ABCDE", FIXTURES):
+                instance_dir = root / "data/input/realistic_instances" / letter
+                instance_dir.mkdir(parents=True)
+                (instance_dir / "instance.txt").write_text(text, encoding="utf-8")
+            output = root / "data/output/realistic_instances/greedy"
+            output.mkdir(parents=True)
+            (output / "A_instance_solution.txt").write_text(
+                "2\n6\n0 1 2 3 4 5 0\n0 2 4\n0\n0\n\n", encoding="utf-8"
+            )
+            os.environ["CLIPP_SHARED_REPO"] = str(root)
+
+            app = AppTest.from_file(APP_PATH, default_timeout=120).run()
+
+            self.assertFalse(app.exception, app.exception)
+            report = next(table.value for table in app.dataframe if "Depot status" in table.value)
+            self.assertEqual(report["Distance (m)"].tolist(), [795, 0])
+            self.assertEqual(report["Cleaning (s)"].tolist(), [33, 0])
+            self.assertEqual(report["Movement without cleaning (s)"].tolist(), [54, 0])
+            self.assertEqual(report["Depot status"].tolist(), ["Returned", "Idle at depot"])
+            self.assertIn("Route report", [tab.label for tab in app.tabs])
+
 
 if __name__ == "__main__":
     unittest.main()

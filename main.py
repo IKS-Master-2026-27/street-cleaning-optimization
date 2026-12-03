@@ -10,6 +10,7 @@ from clipp.dp import simple as dp_simple
 from clipp.graph import build_graph, shortest_path
 from clipp.output import write_solution
 from clipp.parser import parse_instance
+from clipp.route_report import format_route_report
 from clipp.scoring import calculate_score
 from clipp.solver import GreedyAssignmentError, solve
 from clipp.validator import validate_solution
@@ -35,6 +36,7 @@ def main() -> int:
         default=None,
     )
     parser.add_argument("--algorithm", choices=sorted(ALGORITHMS), default="greedy")
+    parser.add_argument("--report", action="store_true", help="print operational metrics by route")
     args = parser.parse_args()
 
     if args.instance is None:
@@ -88,6 +90,9 @@ def main() -> int:
         print(f"Score: {score.score} (cleaned length {score.cleaned_length}, "
               f"water waste {score.total_water_waste:g})")
         print(f"Output: {output}")
+        if args.report:
+            print()
+            print(format_route_report(instance, solution))
         return 0
     except (OSError, ValueError) as exc:
         print(f"ERROR: {exc}")

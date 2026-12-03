@@ -57,6 +57,11 @@ text file can be uploaded and validated in memory; a valid upload is projected
 with the existing reference preprocessing and PCA axes without modifying either
 repository or silently re-fitting the model.
 
+In **Route report**, select an instance and a saved solution from the selected
+instance set. Review fleet coverage and each vehicle's distance, work time,
+cleaning time, movement without cleaning and depot status. Select a route to
+see its cleaned street IDs and download the report as CSV.
+
 Recognized repository instance files are fingerprinted by relative path, size
 and modification time. On the next Streamlit rerun, additions and edits refresh
 the fitted reference analysis. Invalid files are named and excluded with their

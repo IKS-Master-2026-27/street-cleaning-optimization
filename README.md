@@ -48,6 +48,35 @@ The supplied instance_E solution was accepted by the external validator with all
 356 mandatory streets and 91 optional streets cleaned, at score 0.58363268951526.
 See [the baseline notes](docs/greedy-baseline.md) for the algorithm and formats.
 
+## Operational route report
+
+In InstanceLab, open **Route report** and choose an instance and a saved
+solution. Select a route to inspect its cleaned street IDs. Download the table
+as CSV to compare routes outside the dashboard.
+
+Analyze a saved solution using its matching instance file. The report is printed
+to the terminal. Add `> report.txt` to save it.
+
+```bash
+python scripts/report_solution.py data/input/syntetic_generated/instance_A.txt data/output/greedy/instance_A_solution.txt
+```
+
+Use `python main.py data/input/syntetic_generated/instance_A.txt --report` to
+print the same report when solving an instance.
+
+Each vehicle's report shows route distance in metres, work time in seconds
+against the instance limit, time spent cleaning and moving without cleaning,
+counts and IDs of mandatory and optional streets cleaned, and depot return
+status. Fleet coverage counts each cleaned street once across all vehicles.
+
+The CLIPP solution format records cleaned street IDs. As in the visualization,
+the report assigns cleaning to the first traversal of each listed street by
+that vehicle. Work time sums the modeled time of every traversal, and the
+distance and time after the last inferred cleaning include the remaining route
+to the depot. Idle vehicles are reported separately. Saved routes with an open
+end or an exceeded time limit can be inspected. A move with multiple possible
+streets is rejected because a saved route records only its junctions.
+
 ## Publishing algorithm results
 
 Every algorithm's results are compared in InstanceLab, which reads them from
