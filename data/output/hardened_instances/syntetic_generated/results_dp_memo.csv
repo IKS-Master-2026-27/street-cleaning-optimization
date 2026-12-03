@@ -1,0 +1,11 @@
+instance,algorithm,status,score,coverage,efficiency,seconds,note
+instance_A,dp-memo,FAILED,,,,0.0,"mandatory streets unreachable within T: [1, 4, 21, 28]"
+instance_B,dp-memo,FAILED,,,,0.2,no feasible split for any tour
+instance_C,dp-memo,FAILED,,,,0.7,no feasible split for any tour
+instance_D,dp-memo,FAILED,,,,3.9,no feasible split for any tour
+instance_E,dp-memo,FAILED,,,,11.8,no feasible split for any tour
+instance_A,dp-memo-ls,FAILED,,,,0.0,"mandatory streets unreachable within T: [1, 4, 21, 28]"
+instance_B,dp-memo-ls,FAILED,,,,0.3,no feasible split for any tour
+instance_C,dp-memo-ls,FAILED,,,,0.7,no feasible split for any tour
+instance_D,dp-memo-ls,FAILED,,,,3.8,no feasible split for any tour
+instance_E,dp-memo-ls,FAILED,,,,13.6,no feasible split for any tour
