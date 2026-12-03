@@ -198,11 +198,11 @@ overestimate.
 The updated dataset (`data/input/hardened_instances/`) makes 75% of street
 length mandatory, re-sizes the fleet, uses only large trucks and sets alpha to
 0.4. `dp-simple` returns valid solutions on all 10 cities and on the hardened
-A–E, cleaning every mandatory street:
+Aâ€“E, cleaning every mandatory street:
 
 | Instance set | Score | Gap to upper bound |
 |---|---:|---:|
-| 10 cities | 0.479–0.485 | 0% |
+| 10 cities | 0.479â€“0.485 | 0% |
 | A / B / C / D | 0.4911 / 0.4223 / 0.4287 / 0.4598 | 0% |
 | E | 0.4282 | 3.8% |
 
@@ -212,7 +212,7 @@ the solution is optimal. On the cities this is also the cap computed in
 need less than 30 water waste water, so efficiency is bounded. On
 `data/input/syntetic_generated/` with halved T, instance A is infeasible (four
 mandatory streets cannot be reached and returned from within T) and the Split
-DP finds no feasible split on B–E. Per-instance scores and run times:
+DP finds no feasible split on Bâ€“E. Per-instance scores and run times:
 `data/output/hardened_instances/README.md`.
 
 ## Limitations
