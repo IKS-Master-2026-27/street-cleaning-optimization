@@ -1,0 +1,6 @@
+instance,algorithm,status,score,coverage,efficiency,upper_bound,seconds,note
+instance_A,dp-simple,FAILED,,,,,0.0,"ValueError: mandatory streets unreachable within T: [1, 4, 21, 28]"
+instance_B,dp-simple,FAILED,,,,,0.0,ValueError: no feasible split for any tour
+instance_C,dp-simple,FAILED,,,,,0.0,ValueError: no feasible split for any tour
+instance_D,dp-simple,FAILED,,,,,0.1,ValueError: no feasible split for any tour
+instance_E,dp-simple,FAILED,,,,,0.4,ValueError: no feasible split for any tour

@@ -1,0 +1,11 @@
+instance,algorithm,status,score,coverage,efficiency,upper_bound,seconds,note
+Johannesburg_instance,dp-simple,VALID,0.483827,0.832276,0.251528,0.483827,13.6,
+Ljubljana_instance,dp-simple,VALID,0.484929,0.829485,0.255225,0.484929,1.9,
+New-York_instance,dp-simple,VALID,0.482947,0.833759,0.249072,0.482947,12.4,
+Presheva_instance,dp-simple,VALID,0.479124,0.832585,0.243483,0.479124,1.2,
+Prishtina_instance,dp-simple,VALID,0.481872,0.833312,0.247579,0.481872,0.4,
+Shkupi_instance,dp-simple,VALID,0.482030,0.840593,0.242988,0.482030,0.8,
+Sydney_instance,dp-simple,VALID,0.483071,0.833000,0.249786,0.483071,25.1,
+Tirana_instance,dp-simple,VALID,0.481338,0.832895,0.246967,0.481338,0.9,
+Ulqini_instance,dp-simple,VALID,0.484395,0.836947,0.249360,0.484395,0.2,
+Vienna_instance,dp-simple,VALID,0.484193,0.829899,0.253723,0.484193,3.3,

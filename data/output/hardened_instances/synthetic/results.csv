@@ -1,0 +1,6 @@
+instance,algorithm,status,score,coverage,efficiency,upper_bound,seconds,note
+instance_A,dp-simple,VALID,0.491138,0.522146,0.477850,0.491138,0.0,
+instance_B,dp-simple,VALID,0.422283,0.713933,0.297291,0.422283,0.0,
+instance_C,dp-simple,VALID,0.428655,0.649782,0.333886,0.428655,0.1,
+instance_D,dp-simple,VALID,0.459810,0.620490,0.390947,0.459810,0.3,
+instance_E,dp-simple,VALID,0.428155,0.581702,0.362349,0.445273,1.2,
