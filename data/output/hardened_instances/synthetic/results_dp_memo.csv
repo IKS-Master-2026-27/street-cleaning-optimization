@@ -1,0 +1,11 @@
+instance,algorithm,status,score,coverage,efficiency,seconds,note
+instance_A,dp-memo,VALID,0.491138,0.522146,0.477850,0.1,
+instance_B,dp-memo,VALID,0.422283,0.713933,0.297291,0.2,
+instance_C,dp-memo,VALID,0.428655,0.649782,0.333886,0.7,
+instance_D,dp-memo,VALID,0.459810,0.620490,0.390947,1.9,
+instance_E,dp-memo,VALID,0.438126,0.614939,0.362349,6.5,
+instance_A,dp-memo-ls,VALID,0.491138,0.522146,0.477850,0.0,
+instance_B,dp-memo-ls,VALID,0.422283,0.713933,0.297291,0.4,
+instance_C,dp-memo-ls,VALID,0.428655,0.649782,0.333886,1.5,
+instance_D,dp-memo-ls,VALID,0.459810,0.620490,0.390947,6.5,
+instance_E,dp-memo-ls,VALID,0.440342,0.622327,0.362349,16.4,
