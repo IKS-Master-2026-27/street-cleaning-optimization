@@ -1,0 +1,208 @@
+{
+ "base_instance": "data/input/hardened_instances/synthetic/instance_B.txt",
+ "seed": 1378418966,
+ "vehicle_types": {
+  "S": {
+   "fixed_cost": 50,
+   "cost_per_hour": 35,
+   "co2_clean_kg_per_hour": 19,
+   "co2_move_kg_per_hour": 13,
+   "tank_liters": 600,
+   "min_street_width": 2.5
+  },
+  "M": {
+   "fixed_cost": 70,
+   "cost_per_hour": 45,
+   "co2_clean_kg_per_hour": 27,
+   "co2_move_kg_per_hour": 19,
+   "tank_liters": 900,
+   "min_street_width": 3.0
+  },
+  "L": {
+   "fixed_cost": 90,
+   "cost_per_hour": 60,
+   "co2_clean_kg_per_hour": 38,
+   "co2_move_kg_per_hour": 27,
+   "tank_liters": 1200,
+   "min_street_width": 3.5
+  }
+ },
+ "refill_nodes": [
+  0,
+  37
+ ],
+ "quiet_hours": [
+  27000,
+  63000
+ ],
+ "streets": {
+  "2": {
+   "width": 2.8
+  },
+  "3": {
+   "priority": 2,
+   "due_time": 22780
+  },
+  "6": {
+   "priority": 3,
+   "due_time": 34776
+  },
+  "7": {
+   "priority": 2
+  },
+  "11": {
+   "due_time": 28215,
+   "time_window": [
+    0,
+    26585
+   ],
+   "noise_sensitive": true
+  },
+  "13": {
+   "priority": 2
+  },
+  "15": {
+   "priority": 3
+  },
+  "22": {
+   "priority": 2
+  },
+  "23": {
+   "priority": 2
+  },
+  "25": {
+   "preferred_time": 50692
+  },
+  "27": {
+   "priority": 2,
+   "due_time": 24376
+  },
+  "29": {
+   "due_time": 21319
+  },
+  "30": {
+   "preferred_time": 78309
+  },
+  "34": {
+   "due_time": 20648
+  },
+  "43": {
+   "priority": 3,
+   "noise_sensitive": true
+  },
+  "44": {
+   "priority": 2,
+   "preferred_time": 606
+  },
+  "45": {
+   "priority": 3
+  },
+  "47": {
+   "due_time": 18283
+  },
+  "49": {
+   "priority": 2,
+   "preferred_time": 5553
+  },
+  "54": {
+   "priority": 2
+  },
+  "55": {
+   "time_window": [
+    0,
+    40923
+   ]
+  },
+  "57": {
+   "preferred_time": 52578
+  },
+  "58": {
+   "priority": 3,
+   "width": 3.0
+  },
+  "59": {
+   "priority": 2
+  },
+  "61": {
+   "noise_sensitive": true
+  },
+  "63": {
+   "priority": 3
+  },
+  "64": {
+   "priority": 2
+  },
+  "65": {
+   "priority": 2,
+   "width": 2.8
+  },
+  "67": {
+   "noise_sensitive": true
+  },
+  "68": {
+   "priority": 2,
+   "due_time": 31224
+  },
+  "69": {
+   "priority": 2,
+   "preferred_time": 9521
+  },
+  "71": {
+   "time_window": [
+    47903,
+    90000
+   ]
+  },
+  "73": {
+   "width": 2.9
+  },
+  "74": {
+   "priority": 3,
+   "noise_sensitive": true
+  },
+  "78": {
+   "preferred_time": 41350
+  },
+  "79": {
+   "priority": 3
+  },
+  "83": {
+   "due_time": 21461
+  },
+  "84": {
+   "due_time": 23675
+  },
+  "85": {
+   "priority": 2
+  },
+  "88": {
+   "priority": 2
+  },
+  "89": {
+   "priority": 2,
+   "due_time": 6177
+  },
+  "92": {
+   "priority": 2
+  },
+  "95": {
+   "preferred_time": 48591
+  },
+  "99": {
+   "priority": 3
+  }
+ },
+ "objective_weights": {
+  "coverage": 0.2,
+  "efficiency": 0.1,
+  "cost": 0.15,
+  "co2": 0.15,
+  "priority": 0.15,
+  "balance": 0.1,
+  "delay": 0.15
+ },
+ "penalty_weights": {
+  "preference": 0.05,
+  "noise": 0.1
+ }
+}

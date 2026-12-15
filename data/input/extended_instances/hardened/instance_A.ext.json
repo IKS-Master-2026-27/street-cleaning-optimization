@@ -1,0 +1,127 @@
+{
+ "base_instance": "data/input/hardened_instances/synthetic/instance_A.txt",
+ "seed": 3407982720,
+ "vehicle_types": {
+  "S": {
+   "fixed_cost": 50,
+   "cost_per_hour": 35,
+   "co2_clean_kg_per_hour": 19,
+   "co2_move_kg_per_hour": 13,
+   "tank_liters": 600,
+   "min_street_width": 2.5
+  },
+  "M": {
+   "fixed_cost": 70,
+   "cost_per_hour": 45,
+   "co2_clean_kg_per_hour": 27,
+   "co2_move_kg_per_hour": 19,
+   "tank_liters": 900,
+   "min_street_width": 3.0
+  },
+  "L": {
+   "fixed_cost": 90,
+   "cost_per_hour": 60,
+   "co2_clean_kg_per_hour": 38,
+   "co2_move_kg_per_hour": 27,
+   "tank_liters": 1200,
+   "min_street_width": 3.5
+  }
+ },
+ "refill_nodes": [
+  0,
+  9
+ ],
+ "quiet_hours": [
+  15736,
+  36716
+ ],
+ "streets": {
+  "0": {
+   "due_time": 28991
+  },
+  "1": {
+   "priority": 2
+  },
+  "2": {
+   "due_time": 14080
+  },
+  "4": {
+   "priority": 2,
+   "preferred_time": 21169
+  },
+  "6": {
+   "due_time": 34326
+  },
+  "10": {
+   "due_time": 39302
+  },
+  "11": {
+   "priority": 2
+  },
+  "14": {
+   "due_time": 7910
+  },
+  "16": {
+   "priority": 3
+  },
+  "18": {
+   "due_time": 16596
+  },
+  "21": {
+   "priority": 2,
+   "preferred_time": 17122
+  },
+  "22": {
+   "due_time": 23197
+  },
+  "24": {
+   "priority": 2,
+   "due_time": 28276
+  },
+  "26": {
+   "priority": 3
+  },
+  "28": {
+   "due_time": 52452
+  },
+  "29": {
+   "priority": 2,
+   "due_time": 28248
+  },
+  "32": {
+   "priority": 2
+  },
+  "35": {
+   "time_window": [
+    0,
+    34471
+   ],
+   "preferred_time": 19933
+  },
+  "36": {
+   "due_time": 27951
+  },
+  "37": {
+   "priority": 3
+  },
+  "39": {
+   "priority": 2
+  },
+  "41": {
+   "due_time": 32506
+  }
+ },
+ "objective_weights": {
+  "coverage": 0.2,
+  "efficiency": 0.1,
+  "cost": 0.15,
+  "co2": 0.15,
+  "priority": 0.15,
+  "balance": 0.1,
+  "delay": 0.15
+ },
+ "penalty_weights": {
+  "preference": 0.05,
+  "noise": 0.1
+ }
+}

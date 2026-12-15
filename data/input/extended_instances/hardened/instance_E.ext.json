@@ -1,0 +1,1639 @@
+{
+ "base_instance": "data/input/hardened_instances/synthetic/instance_E.txt",
+ "seed": 3427562617,
+ "vehicle_types": {
+  "S": {
+   "fixed_cost": 50,
+   "cost_per_hour": 35,
+   "co2_clean_kg_per_hour": 19,
+   "co2_move_kg_per_hour": 13,
+   "tank_liters": 600,
+   "min_street_width": 2.5
+  },
+  "M": {
+   "fixed_cost": 70,
+   "cost_per_hour": 45,
+   "co2_clean_kg_per_hour": 27,
+   "co2_move_kg_per_hour": 19,
+   "tank_liters": 900,
+   "min_street_width": 3.0
+  },
+  "L": {
+   "fixed_cost": 90,
+   "cost_per_hour": 60,
+   "co2_clean_kg_per_hour": 38,
+   "co2_move_kg_per_hour": 27,
+   "tank_liters": 1200,
+   "min_street_width": 3.5
+  }
+ },
+ "refill_nodes": [
+  0,
+  82,
+  117,
+  171,
+  187
+ ],
+ "quiet_hours": [
+  67654,
+  157860
+ ],
+ "streets": {
+  "4": {
+   "due_time": 6790,
+   "time_window": [
+    101456,
+    225514
+   ]
+  },
+  "6": {
+   "time_window": [
+    0,
+    13827
+   ]
+  },
+  "8": {
+   "priority": 2,
+   "time_window": [
+    112694,
+    225514
+   ]
+  },
+  "10": {
+   "priority": 2
+  },
+  "11": {
+   "priority": 2
+  },
+  "15": {
+   "priority": 2
+  },
+  "16": {
+   "preferred_time": 56516
+  },
+  "17": {
+   "priority": 2
+  },
+  "18": {
+   "priority": 3,
+   "time_window": [
+    0,
+    27185
+   ],
+   "width": 3.2
+  },
+  "22": {
+   "time_window": [
+    0,
+    26015
+   ]
+  },
+  "24": {
+   "noise_sensitive": true
+  },
+  "25": {
+   "priority": 2
+  },
+  "29": {
+   "priority": 2
+  },
+  "33": {
+   "priority": 2
+  },
+  "34": {
+   "due_time": 22158
+  },
+  "35": {
+   "priority": 2
+  },
+  "37": {
+   "priority": 2
+  },
+  "38": {
+   "width": 3.4
+  },
+  "39": {
+   "due_time": 28770,
+   "width": 2.8
+  },
+  "42": {
+   "priority": 2
+  },
+  "44": {
+   "priority": 2
+  },
+  "45": {
+   "priority": 2
+  },
+  "51": {
+   "priority": 3
+  },
+  "52": {
+   "noise_sensitive": true
+  },
+  "53": {
+   "preferred_time": 157386
+  },
+  "61": {
+   "time_window": [
+    107175,
+    225514
+   ]
+  },
+  "62": {
+   "noise_sensitive": true
+  },
+  "65": {
+   "due_time": 17422
+  },
+  "66": {
+   "due_time": 18629
+  },
+  "68": {
+   "priority": 2,
+   "time_window": [
+    86728,
+    225514
+   ],
+   "preferred_time": 145902
+  },
+  "69": {
+   "priority": 2
+  },
+  "70": {
+   "due_time": 17993
+  },
+  "72": {
+   "priority": 3
+  },
+  "75": {
+   "due_time": 23954,
+   "noise_sensitive": true
+  },
+  "79": {
+   "priority": 3
+  },
+  "80": {
+   "priority": 2,
+   "preferred_time": 163050
+  },
+  "81": {
+   "priority": 3
+  },
+  "83": {
+   "priority": 3
+  },
+  "85": {
+   "due_time": 11530
+  },
+  "86": {
+   "width": 3.0
+  },
+  "91": {
+   "priority": 2
+  },
+  "92": {
+   "priority": 3
+  },
+  "98": {
+   "priority": 2,
+   "due_time": 29241
+  },
+  "101": {
+   "preferred_time": 115483
+  },
+  "103": {
+   "priority": 2
+  },
+  "104": {
+   "preferred_time": 125559
+  },
+  "118": {
+   "priority": 3
+  },
+  "120": {
+   "due_time": 21578
+  },
+  "128": {
+   "due_time": 32007,
+   "width": 2.9
+  },
+  "131": {
+   "due_time": 15885
+  },
+  "133": {
+   "time_window": [
+    0,
+    14294
+   ]
+  },
+  "137": {
+   "priority": 3
+  },
+  "139": {
+   "due_time": 26950
+  },
+  "141": {
+   "priority": 2
+  },
+  "144": {
+   "priority": 2,
+   "due_time": 9867
+  },
+  "148": {
+   "due_time": 21325
+  },
+  "153": {
+   "priority": 3
+  },
+  "160": {
+   "priority": 2
+  },
+  "161": {
+   "due_time": 13357
+  },
+  "162": {
+   "priority": 2,
+   "due_time": 15149
+  },
+  "165": {
+   "due_time": 28090,
+   "preferred_time": 21431
+  },
+  "166": {
+   "due_time": 15336
+  },
+  "167": {
+   "priority": 2
+  },
+  "168": {
+   "priority": 2
+  },
+  "169": {
+   "priority": 2,
+   "due_time": 11834,
+   "preferred_time": 43132
+  },
+  "170": {
+   "preferred_time": 157385
+  },
+  "172": {
+   "noise_sensitive": true,
+   "width": 2.8
+  },
+  "182": {
+   "noise_sensitive": true
+  },
+  "184": {
+   "priority": 2,
+   "due_time": 32837
+  },
+  "186": {
+   "due_time": 26136
+  },
+  "191": {
+   "preferred_time": 202172
+  },
+  "192": {
+   "priority": 3
+  },
+  "199": {
+   "priority": 2,
+   "width": 2.6
+  },
+  "204": {
+   "priority": 2,
+   "due_time": 44571
+  },
+  "208": {
+   "priority": 3
+  },
+  "209": {
+   "preferred_time": 60965
+  },
+  "212": {
+   "priority": 3,
+   "due_time": 31055
+  },
+  "214": {
+   "preferred_time": 80995
+  },
+  "221": {
+   "time_window": [
+    72907,
+    225514
+   ]
+  },
+  "228": {
+   "noise_sensitive": true
+  },
+  "230": {
+   "noise_sensitive": true
+  },
+  "233": {
+   "due_time": 31835
+  },
+  "239": {
+   "width": 3.1
+  },
+  "240": {
+   "priority": 3,
+   "noise_sensitive": true
+  },
+  "241": {
+   "time_window": [
+    112439,
+    225514
+   ]
+  },
+  "242": {
+   "priority": 3
+  },
+  "244": {
+   "priority": 2
+  },
+  "245": {
+   "time_window": [
+    0,
+    23598
+   ]
+  },
+  "247": {
+   "priority": 2,
+   "time_window": [
+    0,
+    26333
+   ],
+   "preferred_time": 99645
+  },
+  "252": {
+   "priority": 2
+  },
+  "260": {
+   "priority": 2
+  },
+  "262": {
+   "preferred_time": 77748
+  },
+  "268": {
+   "preferred_time": 35908,
+   "width": 2.7
+  },
+  "269": {
+   "priority": 2,
+   "time_window": [
+    91961,
+    225514
+   ]
+  },
+  "273": {
+   "width": 3.0
+  },
+  "277": {
+   "noise_sensitive": true
+  },
+  "280": {
+   "preferred_time": 176112
+  },
+  "283": {
+   "preferred_time": 118622
+  },
+  "286": {
+   "due_time": 17513,
+   "time_window": [
+    0,
+    28245
+   ]
+  },
+  "287": {
+   "priority": 3
+  },
+  "290": {
+   "priority": 2
+  },
+  "291": {
+   "priority": 2
+  },
+  "294": {
+   "due_time": 12741
+  },
+  "299": {
+   "preferred_time": 68380
+  },
+  "303": {
+   "priority": 2,
+   "preferred_time": 126899,
+   "width": 2.9
+  },
+  "304": {
+   "width": 2.6
+  },
+  "308": {
+   "due_time": 25395
+  },
+  "309": {
+   "priority": 3
+  },
+  "312": {
+   "priority": 2
+  },
+  "313": {
+   "priority": 2,
+   "preferred_time": 23814
+  },
+  "320": {
+   "priority": 2
+  },
+  "330": {
+   "priority": 3,
+   "preferred_time": 115501
+  },
+  "331": {
+   "priority": 3
+  },
+  "332": {
+   "time_window": [
+    108269,
+    225514
+   ]
+  },
+  "333": {
+   "preferred_time": 107233
+  },
+  "334": {
+   "priority": 3,
+   "due_time": 22047,
+   "preferred_time": 123820
+  },
+  "336": {
+   "priority": 2,
+   "time_window": [
+    121443,
+    225514
+   ]
+  },
+  "337": {
+   "priority": 3
+  },
+  "341": {
+   "priority": 2,
+   "width": 3.3
+  },
+  "342": {
+   "priority": 2
+  },
+  "346": {
+   "width": 3.1
+  },
+  "348": {
+   "due_time": 41370
+  },
+  "350": {
+   "priority": 3
+  },
+  "351": {
+   "noise_sensitive": true
+  },
+  "356": {
+   "priority": 2
+  },
+  "359": {
+   "noise_sensitive": true
+  },
+  "360": {
+   "priority": 2
+  },
+  "361": {
+   "preferred_time": 43140
+  },
+  "363": {
+   "priority": 2,
+   "due_time": 17793,
+   "time_window": [
+    0,
+    39334
+   ]
+  },
+  "365": {
+   "priority": 3
+  },
+  "366": {
+   "width": 3.0
+  },
+  "367": {
+   "time_window": [
+    100951,
+    225514
+   ],
+   "width": 3.1
+  },
+  "370": {
+   "priority": 2,
+   "width": 2.7
+  },
+  "371": {
+   "priority": 2
+  },
+  "372": {
+   "priority": 2
+  },
+  "374": {
+   "priority": 2,
+   "noise_sensitive": true
+  },
+  "379": {
+   "due_time": 30235,
+   "preferred_time": 199882
+  },
+  "381": {
+   "priority": 3
+  },
+  "383": {
+   "time_window": [
+    0,
+    39520
+   ],
+   "preferred_time": 80017
+  },
+  "389": {
+   "priority": 3
+  },
+  "394": {
+   "noise_sensitive": true
+  },
+  "395": {
+   "preferred_time": 150888
+  },
+  "410": {
+   "time_window": [
+    82969,
+    225514
+   ]
+  },
+  "413": {
+   "due_time": 23423
+  },
+  "415": {
+   "noise_sensitive": true
+  },
+  "418": {
+   "due_time": 28861
+  },
+  "419": {
+   "priority": 2,
+   "preferred_time": 10394,
+   "width": 3.2
+  },
+  "421": {
+   "time_window": [
+    0,
+    35688
+   ]
+  },
+  "422": {
+   "priority": 2,
+   "time_window": [
+    0,
+    33647
+   ]
+  },
+  "426": {
+   "preferred_time": 94172
+  },
+  "427": {
+   "due_time": 31046,
+   "preferred_time": 99875
+  },
+  "429": {
+   "priority": 3,
+   "due_time": 15393
+  },
+  "430": {
+   "priority": 3
+  },
+  "434": {
+   "priority": 3
+  },
+  "435": {
+   "priority": 3
+  },
+  "437": {
+   "due_time": 16608,
+   "time_window": [
+    0,
+    15376
+   ]
+  },
+  "439": {
+   "time_window": [
+    77040,
+    225514
+   ],
+   "noise_sensitive": true
+  },
+  "440": {
+   "due_time": 23625
+  },
+  "446": {
+   "priority": 2
+  },
+  "447": {
+   "priority": 3
+  },
+  "449": {
+   "due_time": 27665
+  },
+  "452": {
+   "priority": 2,
+   "due_time": 27003
+  },
+  "459": {
+   "due_time": 34335,
+   "preferred_time": 26892
+  },
+  "460": {
+   "priority": 2,
+   "noise_sensitive": true
+  },
+  "461": {
+   "due_time": 27890
+  },
+  "462": {
+   "noise_sensitive": true
+  },
+  "465": {
+   "noise_sensitive": true
+  },
+  "466": {
+   "due_time": 32086
+  },
+  "468": {
+   "due_time": 8494
+  },
+  "471": {
+   "priority": 3
+  },
+  "474": {
+   "priority": 3
+  },
+  "479": {
+   "priority": 3
+  },
+  "484": {
+   "due_time": 28033
+  },
+  "486": {
+   "width": 3.3
+  },
+  "489": {
+   "priority": 2
+  },
+  "490": {
+   "priority": 2
+  },
+  "499": {
+   "priority": 2,
+   "preferred_time": 200845
+  },
+  "501": {
+   "priority": 2,
+   "time_window": [
+    0,
+    28959
+   ],
+   "preferred_time": 195853
+  },
+  "505": {
+   "preferred_time": 196975
+  },
+  "509": {
+   "noise_sensitive": true
+  },
+  "510": {
+   "priority": 2,
+   "width": 3.3
+  },
+  "512": {
+   "due_time": 24569,
+   "time_window": [
+    110977,
+    225514
+   ]
+  },
+  "528": {
+   "time_window": [
+    0,
+    22750
+   ],
+   "width": 2.7
+  },
+  "530": {
+   "priority": 2
+  },
+  "533": {
+   "preferred_time": 46041
+  },
+  "534": {
+   "due_time": 10158
+  },
+  "540": {
+   "priority": 2
+  },
+  "544": {
+   "time_window": [
+    0,
+    44516
+   ]
+  },
+  "545": {
+   "priority": 3,
+   "due_time": 30213
+  },
+  "550": {
+   "priority": 3
+  },
+  "552": {
+   "priority": 3
+  },
+  "557": {
+   "priority": 2,
+   "due_time": 8664
+  },
+  "559": {
+   "priority": 2
+  },
+  "561": {
+   "priority": 3
+  },
+  "562": {
+   "priority": 2,
+   "due_time": 16219
+  },
+  "563": {
+   "due_time": 18716,
+   "time_window": [
+    0,
+    27027
+   ]
+  },
+  "567": {
+   "preferred_time": 154696
+  },
+  "568": {
+   "priority": 3
+  },
+  "569": {
+   "due_time": 15539
+  },
+  "574": {
+   "noise_sensitive": true
+  },
+  "575": {
+   "priority": 3
+  },
+  "579": {
+   "preferred_time": 172582
+  },
+  "581": {
+   "priority": 3
+  },
+  "582": {
+   "priority": 3
+  },
+  "584": {
+   "due_time": 12988
+  },
+  "585": {
+   "priority": 2,
+   "due_time": 11307,
+   "width": 2.7
+  },
+  "588": {
+   "due_time": 21530
+  },
+  "590": {
+   "priority": 2
+  },
+  "591": {
+   "priority": 2
+  },
+  "592": {
+   "preferred_time": 173133
+  },
+  "593": {
+   "priority": 2,
+   "preferred_time": 139006
+  },
+  "594": {
+   "due_time": 38081
+  },
+  "595": {
+   "priority": 3,
+   "due_time": 13556
+  },
+  "601": {
+   "priority": 2,
+   "preferred_time": 148032
+  },
+  "605": {
+   "time_window": [
+    0,
+    35844
+   ]
+  },
+  "608": {
+   "width": 2.9
+  },
+  "610": {
+   "width": 2.8
+  },
+  "614": {
+   "due_time": 7371
+  },
+  "615": {
+   "due_time": 27337
+  },
+  "616": {
+   "noise_sensitive": true
+  },
+  "617": {
+   "priority": 2
+  },
+  "620": {
+   "priority": 2
+  },
+  "621": {
+   "priority": 2,
+   "width": 3.2
+  },
+  "622": {
+   "preferred_time": 189493
+  },
+  "623": {
+   "priority": 3
+  },
+  "632": {
+   "preferred_time": 86849
+  },
+  "634": {
+   "time_window": [
+    0,
+    24481
+   ]
+  },
+  "637": {
+   "priority": 2,
+   "due_time": 10757
+  },
+  "638": {
+   "due_time": 20003
+  },
+  "639": {
+   "time_window": [
+    134606,
+    225514
+   ]
+  },
+  "640": {
+   "due_time": 39203,
+   "noise_sensitive": true
+  },
+  "645": {
+   "preferred_time": 169172
+  },
+  "646": {
+   "priority": 2
+  },
+  "653": {
+   "priority": 2,
+   "time_window": [
+    0,
+    42713
+   ]
+  },
+  "655": {
+   "priority": 2
+  },
+  "658": {
+   "priority": 2
+  },
+  "670": {
+   "priority": 2,
+   "due_time": 23703,
+   "width": 3.1
+  },
+  "672": {
+   "due_time": 22314,
+   "preferred_time": 118818
+  },
+  "676": {
+   "due_time": 26820
+  },
+  "683": {
+   "width": 3.3
+  },
+  "684": {
+   "priority": 3,
+   "noise_sensitive": true
+  },
+  "690": {
+   "priority": 2
+  },
+  "691": {
+   "width": 2.8
+  },
+  "692": {
+   "due_time": 28060
+  },
+  "695": {
+   "noise_sensitive": true
+  },
+  "701": {
+   "due_time": 33966
+  },
+  "704": {
+   "preferred_time": 182828
+  },
+  "706": {
+   "priority": 2,
+   "due_time": 16210
+  },
+  "707": {
+   "time_window": [
+    0,
+    19566
+   ]
+  },
+  "709": {
+   "due_time": 12169,
+   "noise_sensitive": true
+  },
+  "713": {
+   "priority": 2
+  },
+  "714": {
+   "priority": 2,
+   "time_window": [
+    105233,
+    225514
+   ]
+  },
+  "715": {
+   "time_window": [
+    0,
+    42937
+   ],
+   "preferred_time": 70447
+  },
+  "716": {
+   "priority": 2,
+   "time_window": [
+    93587,
+    225514
+   ]
+  },
+  "717": {
+   "due_time": 14286
+  },
+  "718": {
+   "priority": 3,
+   "due_time": 15197
+  },
+  "723": {
+   "priority": 2
+  },
+  "726": {
+   "time_window": [
+    103171,
+    225514
+   ]
+  },
+  "728": {
+   "priority": 2,
+   "noise_sensitive": true
+  },
+  "729": {
+   "priority": 3
+  },
+  "732": {
+   "preferred_time": 35521
+  },
+  "734": {
+   "priority": 2,
+   "width": 3.0
+  },
+  "735": {
+   "priority": 2
+  },
+  "736": {
+   "due_time": 12397,
+   "time_window": [
+    0,
+    18450
+   ]
+  },
+  "737": {
+   "due_time": 19470
+  },
+  "742": {
+   "priority": 2
+  },
+  "744": {
+   "priority": 3,
+   "preferred_time": 176396
+  },
+  "748": {
+   "priority": 3
+  },
+  "751": {
+   "priority": 2,
+   "width": 2.8
+  },
+  "755": {
+   "preferred_time": 202440
+  },
+  "756": {
+   "priority": 2
+  },
+  "758": {
+   "priority": 3
+  },
+  "765": {
+   "priority": 3
+  },
+  "768": {
+   "preferred_time": 18165,
+   "noise_sensitive": true
+  },
+  "769": {
+   "priority": 2
+  },
+  "772": {
+   "time_window": [
+    0,
+    28790
+   ],
+   "width": 3.1
+  },
+  "775": {
+   "priority": 2,
+   "preferred_time": 128093
+  },
+  "777": {
+   "priority": 2
+  },
+  "778": {
+   "priority": 2,
+   "preferred_time": 197127
+  },
+  "779": {
+   "noise_sensitive": true
+  },
+  "782": {
+   "preferred_time": 173306
+  },
+  "784": {
+   "priority": 3
+  },
+  "791": {
+   "priority": 3
+  },
+  "803": {
+   "time_window": [
+    108373,
+    225514
+   ],
+   "preferred_time": 18743
+  },
+  "813": {
+   "priority": 2
+  },
+  "814": {
+   "priority": 2,
+   "due_time": 10161,
+   "width": 3.3
+  },
+  "815": {
+   "priority": 2,
+   "due_time": 10945
+  },
+  "822": {
+   "due_time": 16810,
+   "preferred_time": 144998
+  },
+  "830": {
+   "time_window": [
+    0,
+    48884
+   ]
+  },
+  "832": {
+   "priority": 2
+  },
+  "834": {
+   "priority": 2
+  },
+  "840": {
+   "due_time": 33141
+  },
+  "851": {
+   "priority": 3
+  },
+  "852": {
+   "width": 3.0
+  },
+  "853": {
+   "noise_sensitive": true
+  },
+  "858": {
+   "width": 3.3
+  },
+  "862": {
+   "due_time": 18595
+  },
+  "863": {
+   "priority": 3
+  },
+  "865": {
+   "time_window": [
+    81160,
+    225514
+   ],
+   "noise_sensitive": true
+  },
+  "867": {
+   "priority": 2
+  },
+  "870": {
+   "time_window": [
+    0,
+    31425
+   ]
+  },
+  "871": {
+   "priority": 2,
+   "noise_sensitive": true
+  },
+  "875": {
+   "priority": 2
+  },
+  "876": {
+   "time_window": [
+    0,
+    23234
+   ]
+  },
+  "877": {
+   "noise_sensitive": true
+  },
+  "878": {
+   "priority": 2,
+   "noise_sensitive": true
+  },
+  "881": {
+   "due_time": 15929
+  },
+  "884": {
+   "due_time": 18360
+  },
+  "886": {
+   "time_window": [
+    0,
+    17803
+   ]
+  },
+  "893": {
+   "time_window": [
+    0,
+    18712
+   ],
+   "noise_sensitive": true
+  },
+  "895": {
+   "priority": 3
+  },
+  "899": {
+   "priority": 2
+  },
+  "900": {
+   "time_window": [
+    0,
+    22783
+   ]
+  },
+  "902": {
+   "priority": 2
+  },
+  "905": {
+   "priority": 2
+  },
+  "912": {
+   "preferred_time": 76951
+  },
+  "916": {
+   "due_time": 14268,
+   "time_window": [
+    129221,
+    225514
+   ]
+  },
+  "917": {
+   "due_time": 18427,
+   "time_window": [
+    0,
+    38633
+   ]
+  },
+  "919": {
+   "priority": 3,
+   "preferred_time": 183528
+  },
+  "920": {
+   "priority": 2,
+   "width": 2.5
+  },
+  "922": {
+   "width": 3.4
+  },
+  "923": {
+   "priority": 2
+  },
+  "940": {
+   "priority": 2
+  },
+  "947": {
+   "priority": 2
+  },
+  "948": {
+   "time_window": [
+    0,
+    22037
+   ]
+  },
+  "949": {
+   "due_time": 25900
+  },
+  "951": {
+   "priority": 2
+  },
+  "952": {
+   "priority": 3
+  },
+  "954": {
+   "time_window": [
+    96700,
+    225514
+   ],
+   "width": 2.5
+  },
+  "955": {
+   "due_time": 21340
+  },
+  "956": {
+   "priority": 3
+  },
+  "957": {
+   "preferred_time": 62480
+  },
+  "961": {
+   "preferred_time": 48631
+  },
+  "963": {
+   "due_time": 17545
+  },
+  "965": {
+   "priority": 2,
+   "time_window": [
+    0,
+    24910
+   ]
+  },
+  "966": {
+   "noise_sensitive": true
+  },
+  "969": {
+   "priority": 2
+  },
+  "970": {
+   "preferred_time": 179362
+  },
+  "973": {
+   "priority": 2
+  },
+  "976": {
+   "priority": 3,
+   "preferred_time": 149724
+  },
+  "980": {
+   "due_time": 17091
+  },
+  "986": {
+   "preferred_time": 192083,
+   "width": 3.2
+  },
+  "990": {
+   "priority": 3
+  },
+  "996": {
+   "priority": 2,
+   "width": 3.3
+  },
+  "997": {
+   "due_time": 16758,
+   "time_window": [
+    131972,
+    225514
+   ]
+  },
+  "998": {
+   "priority": 3,
+   "noise_sensitive": true
+  },
+  "1003": {
+   "preferred_time": 12522
+  },
+  "1007": {
+   "priority": 2,
+   "time_window": [
+    0,
+    34726
+   ]
+  },
+  "1009": {
+   "noise_sensitive": true
+  },
+  "1011": {
+   "preferred_time": 124109
+  },
+  "1013": {
+   "priority": 2
+  },
+  "1014": {
+   "priority": 3,
+   "due_time": 7004
+  },
+  "1021": {
+   "priority": 2
+  },
+  "1022": {
+   "priority": 2,
+   "noise_sensitive": true
+  },
+  "1025": {
+   "due_time": 23967
+  },
+  "1026": {
+   "priority": 2
+  },
+  "1034": {
+   "width": 3.2
+  },
+  "1039": {
+   "due_time": 21712
+  },
+  "1041": {
+   "priority": 2
+  },
+  "1044": {
+   "priority": 3
+  },
+  "1048": {
+   "preferred_time": 118118
+  },
+  "1052": {
+   "priority": 3
+  },
+  "1054": {
+   "time_window": [
+    0,
+    50183
+   ]
+  },
+  "1055": {
+   "priority": 2
+  },
+  "1056": {
+   "noise_sensitive": true
+  },
+  "1057": {
+   "priority": 2,
+   "time_window": [
+    0,
+    56686
+   ]
+  },
+  "1058": {
+   "priority": 3
+  },
+  "1060": {
+   "time_window": [
+    0,
+    22188
+   ],
+   "preferred_time": 92437,
+   "width": 3.0
+  },
+  "1061": {
+   "time_window": [
+    0,
+    31060
+   ],
+   "preferred_time": 155080
+  },
+  "1062": {
+   "priority": 3,
+   "noise_sensitive": true
+  },
+  "1064": {
+   "due_time": 22948,
+   "time_window": [
+    0,
+    27192
+   ]
+  },
+  "1068": {
+   "priority": 2
+  },
+  "1071": {
+   "width": 3.0
+  },
+  "1073": {
+   "due_time": 7279
+  },
+  "1074": {
+   "time_window": [
+    0,
+    20157
+   ]
+  },
+  "1077": {
+   "priority": 2
+  },
+  "1079": {
+   "due_time": 22241
+  },
+  "1080": {
+   "priority": 2
+  },
+  "1081": {
+   "time_window": [
+    100325,
+    225514
+   ]
+  },
+  "1083": {
+   "priority": 2
+  },
+  "1085": {
+   "priority": 2
+  },
+  "1086": {
+   "width": 3.4
+  },
+  "1090": {
+   "width": 3.4
+  },
+  "1092": {
+   "priority": 2
+  },
+  "1094": {
+   "priority": 2
+  },
+  "1095": {
+   "priority": 3
+  },
+  "1096": {
+   "due_time": 27945
+  },
+  "1097": {
+   "due_time": 23181,
+   "time_window": [
+    79345,
+    225514
+   ],
+   "width": 3.0
+  },
+  "1101": {
+   "due_time": 36335
+  },
+  "1102": {
+   "priority": 2
+  },
+  "1104": {
+   "priority": 3,
+   "due_time": 15628
+  },
+  "1106": {
+   "priority": 3
+  },
+  "1109": {
+   "priority": 3
+  },
+  "1110": {
+   "time_window": [
+    0,
+    33476
+   ]
+  },
+  "1113": {
+   "due_time": 30317
+  },
+  "1115": {
+   "preferred_time": 532
+  },
+  "1117": {
+   "priority": 3,
+   "preferred_time": 33546
+  },
+  "1119": {
+   "priority": 3
+  },
+  "1122": {
+   "priority": 2
+  },
+  "1123": {
+   "priority": 2
+  },
+  "1124": {
+   "time_window": [
+    0,
+    20945
+   ],
+   "width": 2.6
+  },
+  "1131": {
+   "time_window": [
+    0,
+    29966
+   ]
+  },
+  "1135": {
+   "priority": 2
+  },
+  "1137": {
+   "priority": 3
+  },
+  "1139": {
+   "due_time": 18332
+  },
+  "1141": {
+   "priority": 2,
+   "due_time": 13384
+  },
+  "1143": {
+   "due_time": 16745
+  },
+  "1158": {
+   "priority": 3
+  },
+  "1161": {
+   "priority": 2
+  },
+  "1168": {
+   "time_window": [
+    0,
+    46000
+   ],
+   "preferred_time": 127902
+  },
+  "1170": {
+   "due_time": 7572
+  },
+  "1172": {
+   "priority": 3,
+   "width": 2.9
+  },
+  "1174": {
+   "noise_sensitive": true
+  },
+  "1183": {
+   "due_time": 20342,
+   "width": 2.9
+  },
+  "1185": {
+   "priority": 2
+  },
+  "1189": {
+   "priority": 2
+  },
+  "1193": {
+   "priority": 2
+  },
+  "1197": {
+   "priority": 2
+  }
+ },
+ "objective_weights": {
+  "coverage": 0.2,
+  "efficiency": 0.1,
+  "cost": 0.15,
+  "co2": 0.15,
+  "priority": 0.15,
+  "balance": 0.1,
+  "delay": 0.15
+ },
+ "penalty_weights": {
+  "preference": 0.05,
+  "noise": 0.1
+ }
+}
