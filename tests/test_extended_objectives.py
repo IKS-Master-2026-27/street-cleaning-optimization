@@ -141,21 +141,36 @@ class EvaluateScriptTests(unittest.TestCase):
                    "--output", str(output), *args]
         return subprocess.run(command, capture_output=True, text=True)
 
-    def test_saved_greedy_solutions_keep_their_original_score(self):
+    def read_rows(self, *args: str) -> list[dict]:
         with TemporaryDirectory() as directory:
             output = Path(directory) / "results.csv"
-            result = self.run_script(output, "--algorithms", "greedy")
+            result = self.run_script(output, "--algorithms", "greedy", *args)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             with open(output, encoding="utf-8") as source:
-                rows = list(csv.DictReader(source))
+                return list(csv.DictReader(source))
 
+    def test_default_parameters_keep_the_original_score(self):
+        rows = self.read_rows("--default-parameters")
         self.assertEqual([row["instance"] for row in rows],
                          ["instance_A", "instance_B", "instance_C", "instance_D", "instance_E"])
         for row in rows:
             with self.subTest(instance=row["instance"]):
-                self.assertEqual(row["status"], "valid")
-                if row["parameters"] == "default":  # no .ext.json file for this instance
-                    self.assertAlmostEqual(float(row["combined"]), float(row["original_score"]), places=4)
+                self.assertEqual((row["status"], row["parameters"], row["feasible"]), ("valid", "default", "yes"))
+                self.assertAlmostEqual(float(row["combined"]), float(row["original_score"]), places=4)
+                self.assertEqual(row["final_score"], row["combined"])
+
+    def test_extended_parameters_add_constraints_and_penalties(self):
+        for row in self.read_rows():
+            with self.subTest(instance=row["instance"]):
+                self.assertEqual(row["parameters"], f"{row['instance']}.ext.json")
+                violations = sum(int(row[f"{name}_violations"]) for name in ("time_window", "compatibility", "tank"))
+                self.assertEqual(row["feasible"], "no" if violations else "yes")
+                for name in ("preference_penalty", "noise_penalty"):
+                    self.assertTrue(0 <= float(row[name]) <= 1)
+                if violations:
+                    self.assertEqual(float(row["final_score"]), 0.0)
+                else:
+                    self.assertLessEqual(float(row["final_score"]), float(row["combined"]))
 
     def test_unknown_algorithm_reports_no_solutions(self):
         with TemporaryDirectory() as directory:

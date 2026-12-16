@@ -1,10 +1,11 @@
-"""Evaluate saved solutions with the extended objective variants.
+"""Evaluate saved solutions with the extended objectives and constraints.
 
 Usage (from the repository root):
     python scripts/evaluate_extended.py                      # hardened A-E, all algorithms
     python scripts/evaluate_extended.py --cities             # also the 10 hardened cities
     python scripts/evaluate_extended.py --dataset realistic  # the 10 realistic cities
     python scripts/evaluate_extended.py --algorithms greedy dp_memo
+    python scripts/evaluate_extended.py --default-parameters # ignore the .ext.json files
 
 Datasets and their saved solutions:
     hardened   data/input/hardened_instances/      data/output/hardened_instances/
@@ -16,19 +17,23 @@ they exceed the current limits.
 
 The extended parameters of an instance are read from
 data/input/extended_instances/<dataset>/<name>.ext.json when that file
-exists; otherwise the defaults of clipp/extended/objectives.py are used.
-Results are written to data/output/extended_evaluation/<dataset>.csv.
+exists; otherwise the defaults are used and no new constraint applies.
+Every solution gets the scores of the objectives, the number of violations
+of each hard constraint, the soft penalties and the final score (0 when a
+hard constraint is violated). Results are written to
+data/output/extended_evaluation/<dataset>.csv.
 """
 
 import argparse
 import csv
-import json
 from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from clipp.extended.constraints import SOFT, check_constraints  # noqa: E402
+from clipp.extended.model import load_extended_parameters  # noqa: E402
 from clipp.extended.objectives import evaluate_objectives  # noqa: E402
 from clipp.route_report import load_saved_routes  # noqa: E402
 from clipp.scoring import calculate_score  # noqa: E402
@@ -44,7 +49,8 @@ COLUMNS = [
     "algorithm", "instance", "parameters", "status", "original_score",
     "coverage", "efficiency", "cost_eur", "co2_kg", "priority",
     "imbalance_s", "delay_s", "cost_score", "co2_score", "balance_score",
-    "delay_score", "combined",
+    "delay_score", "combined", "time_window_violations", "compatibility_violations",
+    "tank_violations", "preference_penalty", "noise_penalty", "feasible", "final_score",
 ]
 
 
@@ -73,24 +79,32 @@ def city_names(dataset: str) -> list[str]:
     return sorted(path.parent.name for path in (INPUT / DATASETS[dataset]).glob("*/instance.txt"))
 
 
-def load_parameters(dataset: str, name: str) -> tuple[dict, str]:
+def load_parameters(dataset: str, name: str, use_files: bool = True) -> tuple[dict, str]:
     path = EXTENDED / dataset / f"{name}.ext.json"
-    if not path.exists():
+    if not use_files or not path.exists():
         return {}, "default"
-    with open(path, encoding="utf-8") as source:
-        return json.load(source), path.name
+    return load_extended_parameters(path), path.name
 
 
-def evaluate(dataset: str, algorithm: str, name: str) -> dict | None:
+def final_score(combined: float, penalties: dict[str, float], parameters: dict, feasible: bool) -> float:
+    """Combined score minus the weighted soft penalties; 0 if a hard constraint fails."""
+    if not feasible:
+        return 0.0
+    weights = parameters.get("penalty_weights", {})
+    return max(0.0, combined - sum(weights.get(name, 0.0) * penalties[name] for name in SOFT))
+
+
+def evaluate(dataset: str, algorithm: str, name: str, use_files: bool = True) -> dict | None:
     path = solution_path(dataset, algorithm, name)
     if not path.exists():
         return None
     row = {"algorithm": algorithm, "instance": name}
     try:
-        parameters, row["parameters"] = load_parameters(dataset, name)
+        parameters, row["parameters"] = load_parameters(dataset, name, use_files)
         instance, solution = load_saved_routes(instance_path(dataset, name), path)
         row["original_score"] = calculate_score(instance, solution).score
         values = evaluate_objectives(instance, solution, parameters)
+        report = check_constraints(instance, solution, parameters)
     except (OSError, ValueError, KeyError) as exc:
         row["status"] = f"invalid: {str(exc)[:80]}"
         return row
@@ -103,6 +117,10 @@ def evaluate(dataset: str, algorithm: str, name: str) -> dict | None:
         "cost_score": scores["cost"], "co2_score": scores["co2"],
         "balance_score": scores["balance"], "delay_score": scores["delay"],
         "combined": values.combined,
+        **{f"{name}_violations": count for name, count in report.violation_counts.items()},
+        **{f"{name}_penalty": report.penalties[name] for name in SOFT},
+        "feasible": "yes" if report.feasible else "no",
+        "final_score": final_score(values.combined, report.penalties, parameters, report.feasible),
     })
     return row
 
@@ -117,6 +135,8 @@ def main() -> int:
     parser.add_argument("--algorithms", nargs="+", help="solution folders of the dataset (default: all)")
     parser.add_argument("--cities", action="store_true",
                         help="also evaluate the city instances (always on for realistic)")
+    parser.add_argument("--default-parameters", action="store_true",
+                        help="ignore the .ext.json files (the combined score is then the original score)")
     parser.add_argument("--output", type=Path, help="CSV file (default: data/output/extended_evaluation/<dataset>.csv)")
     args = parser.parse_args()
 
@@ -125,7 +145,7 @@ def main() -> int:
     algorithms = args.algorithms or available_algorithms(dataset)
     names = SYNTHETIC + (city_names(dataset) if args.cities or dataset == "realistic" else [])
     rows = [row for algorithm in algorithms for name in names
-            if (row := evaluate(dataset, algorithm, name)) is not None]
+            if (row := evaluate(dataset, algorithm, name, not args.default_parameters)) is not None]
     if not rows:
         print("No saved solutions found.", file=sys.stderr)
         return 1
@@ -136,9 +156,9 @@ def main() -> int:
         writer.writeheader()
         writer.writerows({key: _cell(row.get(key)) for key in COLUMNS} for row in rows)
 
-    shown = ["algorithm", "instance", "original_score", "cost_eur", "co2_kg",
-             "imbalance_s", "combined", "status"]
-    print("  ".join(f"{column:>14}" for column in shown))
+    shown = ["algorithm", "instance", "original_score", "combined",
+             "time_window_violations", "tank_violations", "final_score", "status"]
+    print("  ".join(f"{column[:14]:>14}" for column in shown))
     for row in rows:
         print("  ".join(f"{_cell(row.get(column))[:14]:>14}" for column in shown))
     print(f"\n{len(rows)} solutions written to {output}")

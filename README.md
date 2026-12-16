@@ -149,6 +149,28 @@ and appends score and run time to `data/output/realistic_instances/results.csv`.
 Commit all 10 files. The old 15-instance set above stays available as an
 optional view in InstanceLab.
 
+## Extended problem: new objectives and constraints
+
+The extended problem keeps the original CLIPP instances and adds five
+objective variants (operational cost, CO2 emissions, priority coverage,
+workload balance, service delay) and five constraints (hard: time windows,
+vehicle–street compatibility, tank capacity with refill points; soft:
+preferred cleaning times, noise in sensitive zones). The new parameters are
+stored next to each instance in `data/input/extended_instances/<dataset>/<name>.ext.json`;
+the `.txt` files are unchanged, so every solver still runs on them. No new
+algorithm is added: the saved solutions of the other algorithms are evaluated
+against the extended model.
+
+```powershell
+python scripts/make_extended_instances.py              # generate and check the test instances
+python scripts/evaluate_extended.py --cities           # hardened A-E and cities
+python scripts/evaluate_extended.py --dataset realistic
+python -m unittest tests.test_extended_objectives tests.test_extended_constraints tests.test_extended_instances
+```
+
+See [docs/extended-problem-specification.md](docs/extended-problem-specification.md).
+Results are in `data/output/extended_evaluation/`.
+
 ## InstanceLab
 
 InstanceLab is an analysis dashboard for the CLIPP instances and the published
