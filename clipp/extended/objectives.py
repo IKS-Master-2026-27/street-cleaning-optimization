@@ -2,7 +2,8 @@
 
 Every objective is turned into a score in [0, 1] where 1 is best, so the
 scores can be compared and combined like Coverage and Efficiency in the
-original CLIPP score. Definitions and examples: docs/extended/objectives.md.
+original CLIPP score. Preferred cleaning times and noise in quiet hours are
+objectives (6 and 7), not constraints: they only lower the score. Definitions and examples: docs/extended/objectives.md.
 
 Timing follows the saved solution format, which has no waiting: a vehicle
 starts at time 0 and the clock advances by the traversal time of each street.
@@ -17,7 +18,8 @@ from ..parser import Instance
 from ..scoring import calculate_score
 from ..solver import Solution, VehicleRoute
 
-OBJECTIVES = ("coverage", "efficiency", "cost", "co2", "priority", "balance", "delay")
+OBJECTIVES = ("coverage", "efficiency", "cost", "co2", "priority", "balance", "delay",
+              "preference", "noise")
 
 # Assumed defaults, used when an instance gives no value. Costs in euro,
 # emissions in kg CO2 per hour of driving (diesel sweepers of three sizes).
@@ -37,6 +39,7 @@ class RouteTimes:
     work_time: int
     cleaning_time: int
     completion: dict[int, int]  # street id -> time its cleaning ends
+    cleanings: tuple[tuple[int, int, int], ...] = ()  # (street id, start, end) of each cleaning
 
     @property
     def movement_time(self) -> int:
@@ -57,15 +60,18 @@ def route_times(instance: Instance, route: VehicleRoute) -> RouteTimes:
     remaining = set(route.cleaned_street_ids)
     clock = cleaning = 0
     completion = {}
+    cleanings = []
     for street_id in route.street_ids:
+        start = clock
         clock += streets[street_id].time
         if street_id in remaining:
             remaining.remove(street_id)
             cleaning += streets[street_id].time
             completion[street_id] = clock
+            cleanings.append((street_id, start, clock))
     if remaining:
         raise ValueError(f"Vehicle {route.vehicle_id}: cleans untraversed streets {sorted(remaining)}")
-    return RouteTimes(clock, cleaning, completion)
+    return RouteTimes(clock, cleaning, completion, tuple(cleanings))
 
 
 def _number(value, name: str, minimum: float = 0.0) -> float:
@@ -100,8 +106,7 @@ def _weights(instance: Instance, parameters: dict) -> dict[str, float]:
     given = parameters.get("objective_weights")
     if given is None:
         alpha = instance.water_waste_penalty
-        return {"coverage": alpha, "efficiency": 1.0 - alpha,
-                "cost": 0.0, "co2": 0.0, "priority": 0.0, "balance": 0.0, "delay": 0.0}
+        return {name: 0.0 for name in OBJECTIVES} | {"coverage": alpha, "efficiency": 1.0 - alpha}
     unknown = set(given) - set(OBJECTIVES)
     if unknown:
         raise ValueError(f"objective_weights: unknown objectives {sorted(unknown)}")
@@ -116,6 +121,13 @@ def _ratio_score(value: float, worst: float) -> float:
     if worst <= 0:
         return 1.0
     return min(1.0, max(0.0, 1.0 - value / worst))
+
+
+def _interval(value, name: str, horizon: int) -> tuple[float, float]:
+    if (not isinstance(value, (list, tuple)) or len(value) != 2
+            or not 0 <= _number(value[0], name) < _number(value[1], name) <= horizon):
+        raise ValueError(f"{name} must be [start, end] with 0 <= start < end <= T ({horizon}), got {value!r}")
+    return float(value[0]), float(value[1])
 
 
 def evaluate_objectives(instance: Instance, solution: Solution,
@@ -146,11 +158,13 @@ def evaluate_objectives(instance: Instance, solution: Solution,
     worst_co2 = sum(max(v["co2_clean_kg_per_hour"], v["co2_move_kg_per_hour"]) * horizon / 3600
                     for v in vehicles)
 
-    # Earliest end of cleaning per street over all vehicles.
+    # Earliest start and end of cleaning per street over all vehicles.
     completion: dict[int, int] = {}
+    first_start: dict[int, int] = {}
     for t in times:
-        for street_id, end in t.completion.items():
+        for street_id, start, end in t.cleanings:
             completion[street_id] = min(end, completion.get(street_id, end))
+            first_start[street_id] = min(start, first_start.get(street_id, start))
 
     # 3. Priority coverage: cleaned length weighted by street priority.
     cleanable = [street for street in instance.streets if street.category in {"M", "O"}]
@@ -181,10 +195,39 @@ def evaluate_objectives(instance: Instance, solution: Solution,
         delay += max(0.0, completion.get(street.id, horizon) - due)
         worst_delay += horizon - due
 
+    # 6. Preferred cleaning times: distance between the start of cleaning and
+    #    the preferred time. A street that is not cleaned counts with the
+    #    largest possible distance, so leaving it out never helps.
+    deviation = worst_deviation = 0.0
+    for street in cleanable:
+        preferred = street_values.get(street.id, {}).get("preferred_time")
+        if preferred is None:
+            continue
+        preferred = _number(preferred, f"streets.{street.id}.preferred_time")
+        if preferred > horizon:
+            raise ValueError(f"streets.{street.id}.preferred_time must be <= T ({horizon}), got {preferred}")
+        largest = max(preferred, horizon - preferred)
+        start = first_start.get(street.id)
+        deviation += largest if start is None else min(largest, abs(start - preferred))
+        worst_deviation += largest
+
+    # 7. Noise: seconds of cleaning on noise-sensitive streets that fall in
+    #    the quiet hours, against the cleaning time of all sensitive streets.
+    sensitive = {street.id for street in cleanable
+                 if street_values.get(street.id, {}).get("noise_sensitive") is True}
+    quiet_time = 0.0
+    if sensitive and "quiet_hours" in parameters:
+        quiet_start, quiet_end = _interval(parameters["quiet_hours"], "quiet_hours", horizon)
+        quiet_time = sum(max(0.0, min(end, quiet_end) - max(start, quiet_start))
+                         for t in times for street_id, start, end in t.cleanings
+                         if street_id in sensitive)
+    worst_quiet = sum(instance.streets[street_id].time for street_id in sensitive)
+
     raw = {
         "coverage": base.coverage, "efficiency": base.efficiency,
         "cost": cost, "co2": co2, "priority": priority_score,
         "balance": float(imbalance), "delay": delay,
+        "preference": deviation, "noise": quiet_time,
     }
     scores = {
         "coverage": base.coverage, "efficiency": base.efficiency,
@@ -193,6 +236,8 @@ def evaluate_objectives(instance: Instance, solution: Solution,
         "priority": priority_score,
         "balance": _ratio_score(imbalance, horizon),
         "delay": _ratio_score(delay, worst_delay),
+        "preference": _ratio_score(deviation, worst_deviation),
+        "noise": _ratio_score(quiet_time, worst_quiet),
     }
     weights = _weights(instance, parameters)
     combined = sum(weights[name] * scores[name] for name in OBJECTIVES) / sum(weights.values())

@@ -114,13 +114,11 @@
  "objective_weights": {
   "coverage": 0.2,
   "efficiency": 0.1,
-  "cost": 0.15,
-  "co2": 0.15,
+  "cost": 0.1,
+  "co2": 0.1,
   "priority": 0.15,
   "balance": 0.1,
-  "delay": 0.15
- },
- "penalty_weights": {
+  "delay": 0.1,
   "preference": 0.05,
   "noise": 0.1
  }

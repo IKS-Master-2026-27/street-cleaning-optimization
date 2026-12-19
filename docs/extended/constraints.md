@@ -3,11 +3,14 @@
 The original problem has three hard rules: clean every mandatory street,
 respect the vehicle capacity, return to the depot within T. Water is
 unlimited, streets can be cleaned at any time and every vehicle fits every
-street. This extension adds three hard constraints and two soft ones.
+street. This extension adds three hard constraints. A violation of any of
+them makes a solution infeasible.
 
-* A **hard** constraint makes a solution infeasible when it is violated.
-* A **soft** constraint gives a penalty in [0, 1] (0 is best) that lowers the
-  score.
+Preferred cleaning times and noise in quiet hours are not constraints. They
+are wishes that can be traded off against cost or coverage, so they are
+objectives 6 and 7 in [objectives.md](objectives.md). The limitations L1–L9
+referred to below are listed in the
+[problem definition](../extended-problem-specification.md#assumptions-and-limitations).
 
 Code: `clipp/extended/simulate.py` (replay of a route) and
 `clipp/extended/constraints.py`. Tests: `tests/test_extended_constraints.py`.
@@ -77,54 +80,16 @@ street 5 (250 m · 30 L/km = 7.5 L) and then street 8 (400 m · 30 L/km = 12 L),
 but only 7.5 L are left. With junction 4 as a refill node the tank is full
 again before street 8 and there is no violation.
 
-## Soft 1. Preferred cleaning times
-
-Residents or the city may prefer a street to be cleaned at a given time.
-
-| Parameter | Meaning |
-|---|---|
-| `streets.<j>.preferred_time` = p_j | preferred start of cleaning (s) |
-| `penalty_weights.preference` | weight of the penalty in the final score |
-
-With s_j the earliest start of cleaning of street j over all vehicles:
-
-$$P_{pref} = \frac{\sum_j \min(|s_j - p_j|,\ m_j)}{\sum_j m_j} \qquad m_j = \max(p_j,\ T - p_j)$$
-
-over the streets with a preferred time. m_j is the largest possible
-difference. A street that is not cleaned counts with m_j, so leaving a street
-out never lowers the penalty.
-
-Example (T = 300): street 8 prefers 100 s and starts at 115 s (15 of at most
-200); street 6 prefers 200 s and is not cleaned (200 of 200). P = 215 / 400.
-
-## Soft 2. Noise limits in sensitive zones
-
-Streets near hospitals, schools or homes should not be cleaned during quiet
-hours.
-
-| Parameter | Meaning |
-|---|---|
-| `quiet_hours` = [q_1, q_2] | quiet hours (s from the start of the shift) |
-| `streets.<j>.noise_sensitive` | true for streets in a sensitive zone |
-| `penalty_weights.noise` | weight of the penalty in the final score |
-
-$$P_{noise} = \min\left(1,\ \frac{\sum \text{overlap}([s, s + t_j],\ [q_1, q_2])}{\sum_{j\ \text{sensitive}} t_j}\right)$$
-
-The numerator sums, over every cleaning step on a sensitive street, the
-seconds that fall inside the quiet hours. The denominator is the cleaning
-time of all sensitive streets.
-
-Example: quiet hours [100, 200]; street 8 (cleaned 115–160) and street 1
-(cleaned 30–55) are sensitive. P = 45 / (45 + 25).
-
 ## Final score
 
-The solution is feasible under the extended model only if it has no hard
-violation. Its final score is the combined objective score
-(`docs/extended/objectives.md`) minus the weighted penalties, and 0 when a
-hard constraint is violated:
+The solution is feasible under the extended model only if it has no
+violation. Its final score is the combined score of the nine objectives
+([objectives.md](objectives.md)), and 0 when a hard constraint is violated:
 
-$$S_{final} = \max\left(0,\ S - w_{pref} P_{pref} - w_{noise} P_{noise}\right)$$
+$$S_{final} = \begin{cases} S & \text{no violation} \\ 0 & \text{otherwise} \end{cases}$$
+
+The number of violations of each constraint is reported as well, so two
+infeasible solutions can still be compared.
 
 ## Complexity
 
@@ -133,8 +98,9 @@ takes `O(R + M)` time and `O(R + M)` memory for R traversals and M streets.
 
 ## Limitations
 
-* No waiting: a vehicle can only arrive later by driving a detour, which the
-  saved solutions of the other algorithms never do on purpose.
-* A street cleaned by two vehicles is checked for both; the penalties use the
-  earliest cleaning.
-* The tank is refilled instantly; refill time is not modelled.
+* No waiting (L2): a vehicle can only arrive later by driving a detour, which
+  the saved solutions of the other algorithms never do on purpose.
+* A street cleaned by two vehicles is checked for both cleanings.
+* The tank starts full and is refilled instantly; refill time is not
+  modelled (L5).
+* Widths, windows and tank sizes are synthetic (L1).

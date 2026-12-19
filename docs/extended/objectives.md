@@ -1,9 +1,13 @@
 # Objective Function Variants
 
 The original CLIPP score combines two objectives: Coverage (cleaned length)
-and Efficiency (water not wasted). This extension adds five more, each
-normalized to a score in [0, 1] where 1 is best, so that all seven can be
-compared and combined in the same way.
+and Efficiency (water not wasted). This extension adds seven more, each
+normalized to a score in [0, 1] where 1 is best, so that all nine can be
+compared and combined in the same way. Objectives 6 and 7 (preferred
+cleaning times and noise in quiet hours) are wishes that can be traded off
+against the others, so they are objectives and not constraints. The
+limitations L1–L9 referred to below are listed in the
+[problem definition](../extended-problem-specification.md#assumptions-and-limitations).
 
 Code: `clipp/extended/objectives.py`. Tests: `tests/test_extended_objectives.py`.
 
@@ -21,7 +25,7 @@ python scripts/evaluate_extended.py --cities
 | t_k | work time of vehicle k: sum of the traversal times of its route (s) |
 | t_k^clean, t_k^move | part of t_k spent cleaning / driving without cleaning |
 | J | mandatory and optional streets; L_j their length (m) |
-| a_j | time at which the cleaning of street j ends (earliest over all vehicles) |
+| s_j, a_j | time at which the cleaning of street j starts / ends (earliest over all vehicles) |
 
 Timing follows the saved solution format, which has no waiting: every vehicle
 starts at time 0 and the clock advances by the traversal time of each
@@ -43,6 +47,10 @@ C_max is the cost when every vehicle works the whole shift.
 |---|---|---|
 | `fixed_cost` (F_k) | euro per shift | 50 / 70 / 90 |
 | `cost_per_hour` (c_k) | euro per hour | 35 / 45 / 60 |
+
+Cost is computed from time because connector streets have length 0 (L6). The
+default rates are estimates (L1): only differences between solutions of the
+same instance are meaningful.
 
 ## 2. CO2 emissions (minimize)
 
@@ -106,14 +114,54 @@ cleaned counts as finished at T, the latest possible time.
 |---|---|---|
 | `due_time` (d_j) | seconds from the start of the shift, 0 ≤ d_j ≤ T | none (no delay counted) |
 
+The end times come from the replay of the route (L2, L3).
+
+## 6. Preferred cleaning times (minimize the deviation)
+
+Residents or the city may prefer a street to be cleaned at a given time, for
+example after the morning traffic. This is a wish, not a rule: since a
+vehicle cannot wait (L2), an exact time often cannot be met, and a small
+deviation is acceptable if it saves cost or keeps another street on time.
+
+$$P = \sum_{j \in J_p} \min(|s_j - \pi_j|,\ m_j) \qquad
+m_j = \max(\pi_j,\ T - \pi_j) \qquad
+s_{preference} = 1 - \frac{P}{\sum_{j \in J_p} m_j}$$
+
+J_p are the streets with a preferred time π_j, and m_j is the largest
+possible deviation. A street that is not cleaned counts with m_j, so leaving
+it out never improves the score.
+
+| Parameter | Unit | Default |
+|---|---|---|
+| `preferred_time` (π_j) | seconds from the start of the shift, 0 ≤ π_j ≤ T | none |
+
+## 7. Noise in quiet hours (minimize)
+
+Streets near hospitals, schools or homes should not be cleaned during the
+quiet hours, for example at night. The objective measures how much of the
+cleaning on these streets falls inside the quiet hours.
+
+$$Q = \sum_{\text{cleanings of } j \in J_n} \text{overlap}([s, s + t_j],\ [q_1, q_2]) \qquad
+s_{noise} = 1 - \frac{Q}{\sum_{j \in J_n} t_j}$$
+
+J_n are the noise-sensitive M and O streets; the sum runs over every
+cleaning of such a street. Only one quiet interval per shift is modelled
+(L4).
+
+| Parameter | Unit | Default |
+|---|---|---|
+| `quiet_hours` ([q_1, q_2]) | seconds from the start of the shift, 0 ≤ q_1 < q_2 ≤ T | none |
+| `noise_sensitive` | true / false per street | false |
+
 ## Combined score
 
-$$S = \frac{\sum_i w_i\, s_i}{\sum_i w_i} \qquad i \in \{coverage, efficiency, cost, co2, priority, balance, delay\}$$
+$$S = \frac{\sum_i w_i\, s_i}{\sum_i w_i} \qquad i \in \{coverage, efficiency, cost, co2, priority, balance, delay, preference, noise\}$$
 
 The weights are the `objective_weights` of the instance. Without them,
 w_coverage = α, w_efficiency = 1 − α and all other weights are 0, so S equals
-the original CLIPP score. This was checked on 75 saved solutions of the
-hardened instances (5 algorithms, A–E and 10 cities): all equal.
+the original CLIPP score. This was checked on all 105 saved solutions of the
+hardened and realistic instances: all equal. A solution that violates a hard
+constraint gets the final score 0 ([constraints.md](constraints.md)).
 
 ## Parameters in the extended instance file
 
@@ -127,15 +175,18 @@ optional and falls back to its default.
     "M": {"fixed_cost": 70, "cost_per_hour": 45, "co2_clean_kg_per_hour": 27, "co2_move_kg_per_hour": 19},
     "L": {"fixed_cost": 90, "cost_per_hour": 60, "co2_clean_kg_per_hour": 38, "co2_move_kg_per_hour": 27}
   },
+  "quiet_hours": [100, 200],
   "streets": {
-    "8": {"priority": 3, "due_time": 100}
+    "8": {"priority": 3, "due_time": 100, "preferred_time": 100, "noise_sensitive": true}
   },
-  "objective_weights": {"cost": 1, "co2": 1, "priority": 1, "balance": 1, "delay": 1}
+  "objective_weights": {"cost": 1, "co2": 1, "priority": 1, "balance": 1, "delay": 1,
+                        "preference": 1, "noise": 1}
 }
 ```
 
 Invalid values (a negative or non-numeric value, an unknown objective name,
-all weights 0, a due time after T) are rejected with an error.
+all weights 0, a due or preferred time after T, quiet hours outside [0, T])
+are rejected with an error.
 
 ## Worked example
 
@@ -143,7 +194,9 @@ The example of the CLIPP problem definition: 6 junctions, 10 streets,
 T = 300 s, vehicles S, M, L and its example submission. For simple
 arithmetic every vehicle has `fixed_cost` 100, costs 1 euro per second and
 emits 1 kg per second cleaning and 0.5 kg per second driving. Streets 6 and 8
-have priority 3; streets 2, 6 and 8 have due times 100, 200 and 100.
+have priority 3; streets 2, 6 and 8 have due times 100, 200 and 100. Streets 8
+and 6 prefer to be cleaned at 100 and 200 s; streets 1 and 8 are
+noise-sensitive and the quiet hours are [100, 200].
 
 | Vehicle | Route | Work t_k | Cleaning | Cleaned streets (end time) |
 |---|---|---|---|---|
@@ -158,9 +211,12 @@ have priority 3; streets 2, 6 and 8 have due times 100, 200 and 100.
 | Priority | 1000 + 3 · 400 = 2200 | 1000 + 3 · 350 + 3 · 400 = 3250 | 0.677 |
 | Balance | 235 − 95 = 140 s | T = 300 | 0.533 |
 | Delay | street 8: 60, street 2: 0, street 6 not cleaned: 100 → 160 s | 200 + 200 + 100 = 500 | 0.680 |
+| Preference | street 8 starts at 115: 15; street 6 not cleaned: 200 → 215 s | 200 + 200 = 400 | 0.463 |
+| Noise | street 8 cleaned 115–160: 45 s in quiet hours; street 1 (30–55): 0 | 45 + 25 = 70 s | 0.357 |
 
-With equal weights on these five objectives, S = 0.577. Without weights,
-S = 0.5 · 0.8 + 0.5 · 1 = 0.9, the original score of the example. These
+With equal weights on the first five objectives, S = 0.577; with equal
+weights on all seven, S = 0.530. Without weights, S = 0.5 · 0.8 + 0.5 · 1 =
+0.9, the original score of the example. These
 values are checked in `tests/test_extended_objectives.py`.
 
 ## Existing solutions under the new objectives
@@ -184,20 +240,23 @@ workload is the least balanced. Full results: `data/output/extended_evaluation/`
 
 Let R be the total number of street traversals over all routes, M the number
 of streets and K the number of vehicles. One pass over each route gives its
-work time, cleaning time and cleaning end times. One pass over the streets
-gives the priority and delay sums. Evaluating a solution therefore takes
-`O(R + M + K)` time and `O(M + K)` memory, on top of the original validation
+work time, cleaning time and the start and end of each cleaning. One pass
+over the streets gives the priority, delay and preference sums, and one pass
+over the cleanings the noise sum. Evaluating a solution therefore takes
+`O(R + M + K)` time and `O(R + M + K)` memory, on top of the original validation
 and score (`clipp/validator.py`, `clipp/scoring.py`). On the 75 hardened
 solutions, reading the instance and solution files takes most of the time.
 
 ## Limitations
 
-* The solution format has no waiting and no per-step cleaning flags. Arrival
-  times are the sums of traversal times, and a cleaned street is assumed to
-  be cleaned on its first traversal by that vehicle.
-* The default costs and emission rates are estimates for comparing solutions,
-  not measured data. An instance can replace them in its `.ext.json` file.
-* Balance counts idle vehicles, so it conflicts with the cost objective. The
-  weights decide which one matters more.
-* The objectives only evaluate solutions; no algorithm optimizes them yet.
+How each limitation of the problem definition affects the objectives:
 
+* No waiting and no per-step cleaning flags (L2, L3): start and end times are
+  sums of traversal times, and a cleaned street is cleaned on its first
+  traversal by that vehicle. Delay, preference and noise use these times.
+* The default costs, emission rates and street attributes are estimates (L1).
+  An instance can replace them in its `.ext.json` file.
+* Scores are relative to a worst case of the same instance (L7): they compare
+  solutions of one instance, not cities. Balance counts idle vehicles, so it
+  conflicts with cost; the weights decide which one matters more.
+* The objectives only evaluate solutions; no algorithm optimizes them yet (L8).

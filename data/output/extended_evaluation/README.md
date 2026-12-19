@@ -102,34 +102,37 @@ table shows `dp-memo`.
 ## Extended instances: constraints and combined score
 
 Violations are counted per cleaning step (time window, tank) or per traversal
-(compatibility). The final score is 0 when a hard constraint is violated.
-`dp-memo-ls` equals `dp-memo` and `preprocessing` equals `greedy` everywhere
-except hardened instance_E and realistic Presheva; they are left out.
+(compatibility). Preference and noise are objective scores (1 is best). The
+combined score uses all nine objectives with the weights of the instance
+file; the final score is the combined score, or 0 when a hard constraint is
+violated. `dp-memo-ls` equals `dp-memo` and `preprocessing` equals `greedy`
+everywhere except hardened instance_E and realistic Presheva; they are left
+out.
 
 | Dataset | Instance | Algorithm | Original | Combined | Time window | Compatibility | Tank | Preference | Noise | Final |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| hardened | instance_A | dp-memo | 0.4911 | 0.4683 | 0 | 0 | 0 | 0.191 | 0.000 | 0.4588 |
-| hardened | instance_A | greedy | 0.4639 | 0.4134 | 0 | 0 | 0 | 0.114 | 0.000 | 0.4077 |
-| hardened | instance_B | dp-memo | 0.4223 | 0.4580 | 0 | 2 | 5 | 0.647 | 0.778 | 0 |
-| hardened | instance_B | greedy | 0.3873 | 0.4938 | 1 | 1 | 8 | 0.749 | 0.778 | 0 |
-| hardened | instance_C | dp-memo | 0.4287 | 0.4234 | 6 | 1 | 45 | 0.574 | 0.637 | 0 |
-| hardened | instance_C | greedy | 0.3607 | 0.4395 | 6 | 1 | 52 | 0.729 | 0.348 | 0 |
-| hardened | instance_D | dp-simple | 0.4598 | 0.4362 | 9 | 15 | 129 | 0.598 | 0.274 | 0 |
-| hardened | instance_D | dp-memo | 0.4598 | 0.3842 | 9 | 13 | 148 | 0.595 | 0.204 | 0 |
-| hardened | instance_D | greedy | 0.4002 | 0.4555 | 7 | 8 | 126 | 0.617 | 0.135 | 0 |
-| hardened | instance_E | dp-memo | 0.4381 | 0.4001 | 32 | 27 | 274 | 0.637 | 0.358 | 0 |
-| hardened | instance_E | greedy | 0.3741 | 0.3694 | 29 | 16 | 276 | 0.641 | 0.393 | 0 |
-| hardened | Presheva | dp-memo | 0.4791 | 0.4925 | 52 | 0 | 0 | 0.584 | 0.491 | 0 |
-| hardened | Presheva | greedy | 0.4340 | 0.5141 | 50 | 0 | 0 | 0.564 | 0.294 | 0 |
-| hardened | Prishtina | dp-memo | 0.4819 | 0.5978 | 421 | 0 | 0 | 0.552 | 0.276 | 0 |
-| hardened | Prishtina | greedy | 0.4348 | 0.6194 | 480 | 0 | 0 | 0.538 | 0.246 | 0 |
-| hardened | Ulqini | dp-memo | 0.4844 | 0.5163 | 227 | 0 | 0 | 0.565 | 0.413 | 0 |
-| hardened | Ulqini | greedy | 0.4377 | 0.4767 | 225 | 0 | 0 | 0.536 | 0.447 | 0 |
-| realistic | Presheva | dp-simple | 0.8395 | 0.5273 | 36 | 33 | 0 | 0.630 | 0.272 | 0 |
-| realistic | Presheva | dp-memo | 0.8596 | 0.5460 | 39 | 19 | 0 | 0.585 | 0.373 | 0 |
-| realistic | Presheva | dp-memo-ls | 0.9011 | 0.5798 | 42 | 21 | 0 | 0.508 | 0.312 | 0 |
-| realistic | Prishtina | dp-memo | 1.0000 | 0.6414 | 566 | 0 | 0 | 0.431 | 0.422 | 0 |
-| realistic | Ulqini | dp-memo | 0.7889 | 0.4849 | 197 | 0 | 0 | 0.648 | 0.180 | 0 |
+| hardened | instance_A | dp-memo | 0.4911 | 0.5612 | 0 | 0 | 0 | 0.809 | 1.000 | 0.5612 |
+| hardened | instance_A | greedy | 0.4639 | 0.5132 | 0 | 0 | 0 | 0.886 | 1.000 | 0.5132 |
+| hardened | instance_B | dp-memo | 0.4223 | 0.4585 | 0 | 2 | 5 | 0.353 | 0.222 | 0 |
+| hardened | instance_B | greedy | 0.3873 | 0.4707 | 1 | 1 | 8 | 0.251 | 0.222 | 0 |
+| hardened | instance_C | dp-memo | 0.4287 | 0.4515 | 6 | 1 | 45 | 0.426 | 0.363 | 0 |
+| hardened | instance_C | greedy | 0.3607 | 0.4750 | 6 | 1 | 52 | 0.271 | 0.652 | 0 |
+| hardened | instance_D | dp-simple | 0.4598 | 0.4993 | 9 | 15 | 129 | 0.402 | 0.726 | 0 |
+| hardened | instance_D | dp-memo | 0.4598 | 0.4427 | 9 | 13 | 148 | 0.406 | 0.796 | 0 |
+| hardened | instance_D | greedy | 0.4002 | 0.5075 | 7 | 8 | 126 | 0.383 | 0.866 | 0 |
+| hardened | instance_E | dp-memo | 0.4381 | 0.4662 | 32 | 27 | 274 | 0.363 | 0.642 | 0 |
+| hardened | instance_E | greedy | 0.3741 | 0.4149 | 29 | 16 | 276 | 0.359 | 0.607 | 0 |
+| hardened | Presheva | dp-memo | 0.4791 | 0.5057 | 52 | 0 | 0 | 0.416 | 0.509 | 0 |
+| hardened | Presheva | greedy | 0.4340 | 0.5591 | 50 | 0 | 0 | 0.436 | 0.706 | 0 |
+| hardened | Prishtina | dp-memo | 0.4819 | 0.5991 | 421 | 0 | 0 | 0.448 | 0.724 | 0 |
+| hardened | Prishtina | greedy | 0.4348 | 0.6241 | 480 | 0 | 0 | 0.462 | 0.754 | 0 |
+| hardened | Ulqini | dp-memo | 0.4844 | 0.5307 | 227 | 0 | 0 | 0.435 | 0.587 | 0 |
+| hardened | Ulqini | greedy | 0.4377 | 0.5079 | 225 | 0 | 0 | 0.464 | 0.553 | 0 |
+| realistic | Presheva | dp-simple | 0.8395 | 0.5876 | 36 | 33 | 0 | 0.370 | 0.728 | 0 |
+| realistic | Presheva | dp-memo | 0.8596 | 0.5972 | 39 | 19 | 0 | 0.415 | 0.627 | 0 |
+| realistic | Presheva | dp-memo-ls | 0.9011 | 0.6387 | 42 | 21 | 0 | 0.492 | 0.688 | 0 |
+| realistic | Prishtina | dp-memo | 1.0000 | 0.6639 | 566 | 0 | 0 | 0.569 | 0.578 | 0 |
+| realistic | Ulqini | dp-memo | 0.7889 | 0.5557 | 197 | 0 | 0 | 0.352 | 0.820 | 0 |
 
 ## Observations
 
@@ -153,10 +156,15 @@ except hardened instance_E and realistic Presheva; they are left out.
   Narrow streets exist only on B–E and realistic Presheva, so compatibility
   is violated only there.
 * **The extended weights change the ranking.** With the combined score of the
-  extended instances, greedy is ahead of every DP variant on instance_B,
-  instance_C, instance_D, Presheva and Prishtina (hardened), although its
-  original score is lower on all of them. Its delay score is higher on all
-  five (it finishes due streets earlier), and on B–D it is also cheaper.
+  extended instances, greedy is ahead of every DP variant on instance_C,
+  instance_D, Presheva and Prishtina (hardened), although its original score
+  is lower on all of them. Its delay and noise scores are higher than those
+  of dp-memo on all four (it finishes due streets earlier and cleans fewer
+  sensitive streets in the quiet hours), and on C and D it is also cheaper.
+* **Preferred times are met poorly by every algorithm.** Apart from
+  instance_A, the preference score is between 0.25 and 0.57: none of the
+  algorithms knows the preferred times, and without waiting a route can only
+  move a cleaning by changing its order.
 
 Raw data (one line per solution, all objectives and scores): `hardened.csv`,
 `realistic.csv`.

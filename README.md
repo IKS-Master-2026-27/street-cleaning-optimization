@@ -151,11 +151,11 @@ optional view in InstanceLab.
 
 ## Extended problem: new objectives and constraints
 
-The extended problem keeps the original CLIPP instances and adds five
-objective variants (operational cost, CO2 emissions, priority coverage,
-workload balance, service delay) and five constraints (hard: time windows,
-vehicle–street compatibility, tank capacity with refill points; soft:
-preferred cleaning times, noise in sensitive zones). The new parameters are
+The extended problem keeps the original CLIPP instances and adds seven
+objectives (operational cost, CO2 emissions, priority coverage, workload
+balance, service delay, preferred cleaning times, noise in quiet hours) and
+three hard constraints (time windows, vehicle–street compatibility, tank
+capacity with refill points). The new parameters are
 stored next to each instance in `data/input/extended_instances/<dataset>/<name>.ext.json`;
 the `.txt` files are unchanged, so every solver still runs on them. No new
 algorithm is added: the saved solutions of the other algorithms are evaluated
