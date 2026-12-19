@@ -18,9 +18,9 @@ they exceed the current limits.
 The extended parameters of an instance are read from
 data/input/extended_instances/<dataset>/<name>.ext.json when that file
 exists; otherwise the defaults are used and no new constraint applies.
-Every solution gets the scores of the objectives, the number of violations
-of each hard constraint, the soft penalties and the final score (0 when a
-hard constraint is violated). Results are written to
+Every solution gets the scores of the nine objectives, their combined score,
+the number of violations of each hard constraint and the final score (the
+combined score, or 0 when a hard constraint is violated). Results are written to
 data/output/extended_evaluation/<dataset>.csv.
 """
 
@@ -32,7 +32,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from clipp.extended.constraints import SOFT, check_constraints  # noqa: E402
+from clipp.extended.constraints import check_constraints  # noqa: E402
 from clipp.extended.model import load_extended_parameters  # noqa: E402
 from clipp.extended.objectives import evaluate_objectives  # noqa: E402
 from clipp.route_report import load_saved_routes  # noqa: E402
@@ -48,9 +48,10 @@ DATASETS = {"hardened": "hardened_instances", "realistic": "realistic_instances"
 COLUMNS = [
     "algorithm", "instance", "parameters", "status", "original_score",
     "coverage", "efficiency", "cost_eur", "co2_kg", "priority",
-    "imbalance_s", "delay_s", "cost_score", "co2_score", "balance_score",
-    "delay_score", "combined", "time_window_violations", "compatibility_violations",
-    "tank_violations", "preference_penalty", "noise_penalty", "feasible", "final_score",
+    "imbalance_s", "delay_s", "preference_deviation_s", "quiet_hours_cleaning_s",
+    "cost_score", "co2_score", "balance_score", "delay_score", "preference_score", "noise_score",
+    "combined", "time_window_violations", "compatibility_violations", "tank_violations",
+    "feasible", "final_score",
 ]
 
 
@@ -86,12 +87,9 @@ def load_parameters(dataset: str, name: str, use_files: bool = True) -> tuple[di
     return load_extended_parameters(path), path.name
 
 
-def final_score(combined: float, penalties: dict[str, float], parameters: dict, feasible: bool) -> float:
-    """Combined score minus the weighted soft penalties; 0 if a hard constraint fails."""
-    if not feasible:
-        return 0.0
-    weights = parameters.get("penalty_weights", {})
-    return max(0.0, combined - sum(weights.get(name, 0.0) * penalties[name] for name in SOFT))
+def final_score(combined: float, feasible: bool) -> float:
+    """The combined score of a feasible solution; 0 if a hard constraint fails."""
+    return combined if feasible else 0.0
 
 
 def evaluate(dataset: str, algorithm: str, name: str, use_files: bool = True) -> dict | None:
@@ -114,13 +112,14 @@ def evaluate(dataset: str, algorithm: str, name: str, use_files: bool = True) ->
         "coverage": scores["coverage"], "efficiency": scores["efficiency"],
         "cost_eur": raw["cost"], "co2_kg": raw["co2"], "priority": scores["priority"],
         "imbalance_s": raw["balance"], "delay_s": raw["delay"],
+        "preference_deviation_s": raw["preference"], "quiet_hours_cleaning_s": raw["noise"],
         "cost_score": scores["cost"], "co2_score": scores["co2"],
         "balance_score": scores["balance"], "delay_score": scores["delay"],
+        "preference_score": scores["preference"], "noise_score": scores["noise"],
         "combined": values.combined,
         **{f"{name}_violations": count for name, count in report.violation_counts.items()},
-        **{f"{name}_penalty": report.penalties[name] for name in SOFT},
         "feasible": "yes" if report.feasible else "no",
-        "final_score": final_score(values.combined, report.penalties, parameters, report.feasible),
+        "final_score": final_score(values.combined, report.feasible),
     })
     return row
 

@@ -1,4 +1,4 @@
-"""Tests for the hard constraints and soft penalties of the extended problem.
+"""Tests for the hard constraints of the extended problem.
 
 The instance and solution are the example of the CLIPP problem definition
 (see tests/test_extended_objectives.py). Its routes, with the time each
@@ -43,7 +43,6 @@ class ExtendedConstraintTests(unittest.TestCase):
         report = self.check({})
         self.assertTrue(report.feasible)
         self.assertEqual(report.violation_counts, {"time_window": 0, "compatibility": 0, "tank": 0})
-        self.assertEqual(report.penalties, {"preference": 0.0, "noise": 0.0})
 
     def test_time_windows(self):
         report = self.check({"streets": {
@@ -76,17 +75,10 @@ class ExtendedConstraintTests(unittest.TestCase):
         parameters["refill_nodes"] = [0, 4]
         self.assertTrue(self.check(parameters).feasible)
 
-    def test_preference_penalty(self):
-        report = self.check({"streets": {"8": {"preferred_time": 100}, "6": {"preferred_time": 200}}})
-        # street 8 starts at 115 (15 s off, at most 200); street 6 is not cleaned (200 of 200)
-        self.assertAlmostEqual(report.penalties["preference"], (15 + 200) / (200 + 200))
+    def test_preferred_times_and_noise_are_not_constraints(self):
+        report = self.check({"quiet_hours": [100, 200], "streets": {
+            "8": {"preferred_time": 0, "noise_sensitive": True}, "6": {"preferred_time": 200}}})
         self.assertTrue(report.feasible)
-
-    def test_noise_penalty(self):
-        report = self.check({"quiet_hours": [100, 200],
-                             "streets": {"8": {"noise_sensitive": True}, "1": {"noise_sensitive": True}}})
-        # street 8 is cleaned 115-160 (45 s in quiet hours), street 1 at 30-55 (0 s)
-        self.assertAlmostEqual(report.penalties["noise"], 45 / (45 + 25))
 
     def test_generated_instance_with_saved_solution(self):
         instance, solution = load_saved_routes(
@@ -95,9 +87,7 @@ class ExtendedConstraintTests(unittest.TestCase):
         parameters = load_extended_parameters(ROOT / "data/input/extended_instances/hardened/instance_A.ext.json")
         report = check_constraints(instance, solution, parameters)
         self.assertEqual(set(report.violation_counts), {"time_window", "compatibility", "tank"})
-        for value in report.penalties.values():
-            self.assertGreaterEqual(value, 0.0)
-            self.assertLessEqual(value, 1.0)
+        self.assertTrue(report.feasible)
 
 
 if __name__ == "__main__":

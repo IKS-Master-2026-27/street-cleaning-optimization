@@ -16,11 +16,11 @@ VEHICLE_KEYS = {
     "tank_liters", "min_street_width",
 }
 STREET_KEYS = {"priority", "due_time", "time_window", "width", "preferred_time", "noise_sensitive"}
-OBJECTIVE_KEYS = {"coverage", "efficiency", "cost", "co2", "priority", "balance", "delay"}
-PENALTY_KEYS = {"preference", "noise"}
+OBJECTIVE_KEYS = {"coverage", "efficiency", "cost", "co2", "priority", "balance", "delay",
+                  "preference", "noise"}
 TOP_LEVEL_KEYS = {
     "base_instance", "seed", "vehicle_types", "refill_nodes", "quiet_hours",
-    "streets", "objective_weights", "penalty_weights",
+    "streets", "objective_weights",
 }
 
 
@@ -56,7 +56,11 @@ def check_parameters(parameters: dict) -> list[str]:
         return ["the extended parameters must be a JSON object"]
     errors: list[str] = []
     for key in sorted(set(parameters) - TOP_LEVEL_KEYS):
-        errors.append(f"unknown key {key!r}")
+        if key == "penalty_weights":
+            errors.append("penalty_weights is no longer used: preference and noise are objectives, "
+                          "give their weights in objective_weights")
+        else:
+            errors.append(f"unknown key {key!r}")
 
     vehicles = parameters.get("vehicle_types", {})
     if not isinstance(vehicles, dict):
@@ -103,8 +107,6 @@ def check_parameters(parameters: dict) -> list[str]:
 
     if "objective_weights" in parameters:
         _check_weights(parameters["objective_weights"], "objective_weights", OBJECTIVE_KEYS, errors)
-    if "penalty_weights" in parameters:
-        _check_weights(parameters["penalty_weights"], "penalty_weights", PENALTY_KEYS, errors)
     return errors
 
 

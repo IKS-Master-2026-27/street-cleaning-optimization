@@ -34,9 +34,9 @@ python -m unittest tests.test_extended_instances
   "8": {"priority": 3, "due_time": 18000, "time_window": [0, 24000], "width": 3.1,
         "preferred_time": 9000, "noise_sensitive": true}
  },
- "objective_weights": {"coverage": 0.2, "efficiency": 0.1, "cost": 0.15, "co2": 0.15,
-                       "priority": 0.15, "balance": 0.1, "delay": 0.15},
- "penalty_weights": {"preference": 0.05, "noise": 0.1}
+ "objective_weights": {"coverage": 0.2, "efficiency": 0.1, "cost": 0.1, "co2": 0.1,
+                       "priority": 0.15, "balance": 0.1, "delay": 0.1,
+                       "preference": 0.05, "noise": 0.1}
 }
 ```
 
@@ -57,15 +57,19 @@ order of the street lines, from 0), written as JSON strings.
 | `vehicle_types.<S/M/L>.tank_liters` | number | litres | ≥ 0 | unlimited | tank constraint |
 | `vehicle_types.<S/M/L>.min_street_width` | number | metres | ≥ 0 | 0 | compatibility constraint |
 | `refill_nodes` | list of junctions | | 0 ≤ j < N | none | tank constraint |
-| `quiet_hours` | [start, end] | s | 0 ≤ start < end ≤ T | none | noise penalty |
+| `quiet_hours` | [start, end] | s | 0 ≤ start < end ≤ T | none | noise objective |
 | `streets.<j>.priority` | number | | ≥ 0 (1, 2 or 3) | 1 | priority objective |
 | `streets.<j>.due_time` | number | s | 0 ≤ d ≤ T | none | delay objective |
 | `streets.<j>.time_window` | [start, end] | s | 0 ≤ start < end | none | time-window constraint |
 | `streets.<j>.width` | number | metres | > 0 | unlimited | compatibility constraint |
-| `streets.<j>.preferred_time` | number | s | 0 ≤ p ≤ T | none | preference penalty |
-| `streets.<j>.noise_sensitive` | true / false | | | false | noise penalty |
+| `streets.<j>.preferred_time` | number | s | 0 ≤ p ≤ T | none | preference objective |
+| `streets.<j>.noise_sensitive` | true / false | | | false | noise objective |
 | `objective_weights.<name>` | number | | ≥ 0 | α and 1 − α | combined score |
-| `penalty_weights.<preference/noise>` | number | | ≥ 0 | 0 | final score |
+
+The objective names are coverage, efficiency, cost, co2, priority, balance,
+delay, preference and noise. An earlier version had a separate
+`penalty_weights` key for preference and noise; it is rejected with a message
+to move these weights to `objective_weights`.
 
 `model.py` rejects unknown keys, values of the wrong type, negative numbers
 and intervals whose start is not before their end. It reports every error at
@@ -121,7 +125,8 @@ How the values are drawn, for the mandatory and optional streets:
 
 Every instance also gets the depot and 2% of its junctions (at most 50) as
 refill nodes, quiet hours from 0.3 · T to 0.7 · T, the vehicle parameters
-above and fixed objective and penalty weights.
+above and fixed objective weights (coverage 0.2, efficiency 0.1, cost 0.1,
+CO2 0.1, priority 0.15, balance 0.1, delay 0.1, preference 0.05, noise 0.1).
 
 Each file is checked after it is generated. If narrow streets cut off a
 mandatory street for every vehicle type that could clean it, the generator

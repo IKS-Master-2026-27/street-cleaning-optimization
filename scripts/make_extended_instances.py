@@ -41,9 +41,9 @@ VEHICLES = {
     "L": {"fixed_cost": 90, "cost_per_hour": 60, "co2_clean_kg_per_hour": 38,
           "co2_move_kg_per_hour": 27, "tank_liters": 1200, "min_street_width": 3.5},
 }
-OBJECTIVE_WEIGHTS = {"coverage": 0.2, "efficiency": 0.1, "cost": 0.15, "co2": 0.15,
-                     "priority": 0.15, "balance": 0.1, "delay": 0.15}
-PENALTY_WEIGHTS = {"preference": 0.05, "noise": 0.1}
+OBJECTIVE_WEIGHTS = {"coverage": 0.2, "efficiency": 0.1, "cost": 0.1, "co2": 0.1,
+                     "priority": 0.15, "balance": 0.1, "delay": 0.1,
+                     "preference": 0.05, "noise": 0.1}
 
 # Share of the mandatory and optional streets that get each attribute.
 RATES = {"priority_3": 0.10, "priority_2": 0.20, "due_time": 0.15, "time_window": 0.08,
@@ -114,7 +114,6 @@ def generate(instance: Instance, base_name: str, seed: int, narrow_rate: float) 
         "quiet_hours": [round(0.3 * horizon), round(0.7 * horizon)],
         "streets": streets,
         "objective_weights": OBJECTIVE_WEIGHTS,
-        "penalty_weights": PENALTY_WEIGHTS,
     }
 
 

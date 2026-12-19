@@ -28,8 +28,7 @@ VALID = {
         "2": {"priority": 2, "due_time": 100, "time_window": [0, 120]},
         "6": {"preferred_time": 150, "noise_sensitive": True, "width": 3.0},
     },
-    "objective_weights": {"coverage": 1, "cost": 1},
-    "penalty_weights": {"preference": 0.05, "noise": 0.1},
+    "objective_weights": {"coverage": 1, "cost": 1, "preference": 0.05, "noise": 0.1},
 }
 
 
@@ -62,6 +61,7 @@ class ParameterFormatTests(unittest.TestCase):
             "streets.3.noise_sensitive": {"streets": {"3": {"noise_sensitive": 1}}},
             "streets.3: unknown key 'colour'": {"streets": {"3": {"colour": 1}}},
             "objective_weights: unknown key 'speed'": {"objective_weights": {"speed": 1}},
+            "penalty_weights is no longer used": {"penalty_weights": {"noise": 0.1}},
         }
         for message, parameters in cases.items():
             with self.subTest(message=message):
