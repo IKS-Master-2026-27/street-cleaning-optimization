@@ -3,11 +3,10 @@
 from functools import partial
 
 from .parser import Instance
-from .recursive import _raise_recursion_limit, build_solution
-from .scoring import calculate_score
+from .recursive import (OptionalSpace, _raise_recursion_limit, best_of,
+                        build_with_retries, with_deep_stack)
 from .search import SearchSpace
 from .solver import Solution
-from .validator import validate_solution
 
 
 def ladder(instance: Instance, width: int | None = None,
@@ -57,30 +56,31 @@ def _enumerated(space: SearchSpace, route, width: int, lookahead: int) -> list:
     return [item[2] for item in ranked]
 
 
+def _solve(instance: Instance, width, lookahead, probe_radius) -> Solution:
+    def build(enumerated_width: int, depth: int, optional_first: bool) -> Solution:
+        candidates = partial(_enumerated, width=enumerated_width, lookahead=depth)
+        # Width 1 is the plain recursion and keeps its retries. A retry with
+        # look-ahead repeats a whole enumeration, so only small instances get them.
+        if enumerated_width == 1:
+            retries = 8
+        else:
+            retries = 2 if instance.num_streets <= 1_500 else 0
+        return build_with_retries(
+            lambda: OptionalSpace(instance, probe_radius=probe_radius),
+            candidates, optional_first, retries=retries)
+
+    builders = []
+    for enumerated_width, depth in ladder(instance, width, lookahead):
+        for optional_first in (False, True):
+            label = (f"width={enumerated_width} lookahead={depth} "
+                     f"optional_first={optional_first}")
+            builders.append((label, partial(build, enumerated_width, depth,
+                                            optional_first)))
+    return best_of(instance, builders)
+
+
 def solve(instance: Instance, width: int | None = None,
           lookahead: int | None = None, probe_radius: int | None = None,
           **_ignored) -> Solution:
     _raise_recursion_limit(instance)
-    best = None
-    failures = []
-    for enumerated_width, depth in ladder(instance, width, lookahead):
-        space = SearchSpace(instance, probe_radius=probe_radius)
-        candidates = partial(_enumerated, width=enumerated_width,
-                             lookahead=depth)
-        label = f"width={enumerated_width} lookahead={depth}"
-        try:
-            solution = build_solution(space, candidates)
-        except ValueError as exc:
-            failures.append(f"{label}: {exc}")
-            continue
-        errors = validate_solution(instance, solution)
-        if errors:
-            failures.append(f"{label}: {errors[0]}")
-            continue
-        score = calculate_score(instance, solution).score
-        if best is None or score > best[0]:
-            best = (score, solution)
-    if best is None:
-        raise ValueError("no enumeration budget produced a valid solution: "
-                         + "; ".join(failures))
-    return best[1]
+    return with_deep_stack(_solve, instance, width, lookahead, probe_radius)
