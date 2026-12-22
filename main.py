@@ -2,7 +2,7 @@ import argparse
 from pathlib import Path
 
 from clipp import recursive, recursive_enum, greedy_lookahead, divide_conquer
-from clipp import preprocessing_solver
+from clipp import postman, preprocessing_solver
 from clipp import beam_search
 from clipp.dp import memo as dp_memo
 from clipp.dp import memo_ls as dp_memo_ls
@@ -25,6 +25,7 @@ ALGORITHMS = {
     "dp-memo-ls": dp_memo_ls.solve,
     "greedy-lookahead": greedy_lookahead.solve,
     "beam-search": beam_search.solve,
+    "postman": postman.solve,
 }
 
 
