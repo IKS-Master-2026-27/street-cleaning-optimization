@@ -82,5 +82,21 @@ class BeamSearchTests(unittest.TestCase):
             beam_search.solve(instance)
 
 
+class OneVehicleSizeTests(unittest.TestCase):
+    """Hardened instances: only large trucks, so mandatory streets are one phase."""
+
+    HARDENED = ROOT / "data/input/hardened_instances"
+
+    def test_one_mandatory_phase_and_optimal_score(self):
+        for city in ("Presheva", "Ulqini"):
+            instance = parse_instance(self.HARDENED / city / "instance.txt")
+            search = beam_search._BeamSearch(instance)
+            self.assertEqual(sum(phase[1] for phase in search.plans[0]), 1)
+            solution = beam_search.solve(instance)
+            self.assertEqual(validate_solution(instance, solution), [])
+            self.assertAlmostEqual(calculate_score(instance, solution).score,
+                                   search.cap, places=12)
+
+
 if __name__ == "__main__":
     unittest.main()

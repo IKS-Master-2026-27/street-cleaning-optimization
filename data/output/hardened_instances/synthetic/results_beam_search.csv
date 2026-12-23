@@ -1,0 +1,6 @@
+instance,algorithm,status,score,coverage,efficiency,seconds,note
+instance_A,beam-search,VALID,0.491138,0.522146,0.477850,0.0,
+instance_B,beam-search,VALID,0.422283,0.713933,0.297291,0.0,
+instance_C,beam-search,VALID,0.428655,0.649782,0.333886,0.0,
+instance_D,beam-search,VALID,0.459810,0.620490,0.390947,0.0,
+instance_E,beam-search,VALID,0.435127,0.604942,0.362349,21.7,

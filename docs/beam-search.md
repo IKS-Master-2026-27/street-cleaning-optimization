@@ -145,7 +145,7 @@ alternatives alive that a greedy would discard after one decision.
 ## Algorithm at a glance
  
 ```
-for each phase (mandatory 30, 20, 10, then optional):
+for each phase (mandatory by vehicle size, then optional):
     beam = states from the previous phase
     while some state still has pending streets:
         pool = []
@@ -166,8 +166,12 @@ validate up to 8 complete states and keep the best exact score
   cleans it. A move is feasible only if the vehicle can still reach the depot
   within `T` afterwards (`elapsed + approach + t_street + home(exit) <= T`), so
   every state can always be completed by sending all vehicles home.
-* **Phases:** as in the baseline greedy, mandatory streets are handled by
-  requirement class 30, 20, 10 (only vehicles with enough capacity), then
+* **Phases:** mandatory streets come first, one phase per vehicle size: a street
+  belongs to the smallest size in the fleet that can clean it. With S, M and L
+  vehicles these are the classes 30, 20, 10 of the baseline greedy. With an
+  all-L fleet (hardened instances) all mandatory streets form one phase, so the
+  city is not driven through three times. If this does not reach the highest
+  possible score, the ladder is repeated with the classes 30, 20, 10. Then come
   optional streets with a positive score gain. A phase ends when nothing is
   pending, or when no vehicle has a feasible move.
 * **Completion:** the vehicles return to the depot by shortest paths. Then every
@@ -206,12 +210,13 @@ merging loses nothing and keeps the beam diverse.
 `width` is not monotone: a wider beam can end lower, because a different
 partial solution survives early on. The solver therefore runs a small ladder
 (cheapest first), validates the 8 best complete states of every run and keeps the
-best exact score. It stops early when a run reaches 1.0, the maximum possible
-score.
+best exact score. It stops early when a run reaches the highest score any
+solution can have: all mandatory streets plus every optional street that raises
+the score, each cleaned by the best vehicle size.
  
 | Size (streets × vehicles) | widths | `rho` scales | candidates |
 |---|---|---|---|
-| ≤ 20,000 (synthetic, Presheva) | 1, 8, 32, 128 | 0.5, 1, 2 | 3 (1 for width 1) |
+| ≤ 20,000 (synthetic, Presheva) | 1, 8, 32, 128 | 0.5, 1, 2, 4, 8 | 3 (1 for width 1) |
 | ≤ 2,000,000 | 1, 4, 16 | 0.5, 1, 2 | 3 (1 for width 1) |
 | ≤ 10,000,000 | 1, 4 | 1 | 3 (1 for width 1) |
 | larger | 1 | 1 | 1 |
@@ -282,6 +287,20 @@ Scores of the other algorithms are the team's results. Beam search uses the
 * **Average:** 0.9158 over all 15 instances is second only to the evolutionary
   algorithm (0.9582) and above DP (0.8953) and Greedy Lookahead (0.8665). DP's
   average is pulled down by the synthetic instances.
+## Results on the hardened instances
+
+`data/input/hardened_instances/`, `main.py` defaults. All solutions were accepted by
+the repository validator. Files: `data/output/hardened_instances/beam_search/` and
+`data/output/hardened_instances/synthetic/beam_search/`; scores and times:
+`results_beam_search.csv` in the two parent folders.
+
+* A–D and all 10 cities reach the highest possible score, so they are optimal.
+* Ulqini had no valid solution and Presheva scored 0.4733 before the single
+  mandatory phase was introduced; both are now optimal (0.4844 and 0.4791).
+* E scores 0.4351; the best team result there is 0.4403 (dp-memo-ls).
+* The tables above are for the older instances and were made with the earlier
+  version of the solver.
+
 ## Limitations
  
 * Heuristic: no optimality guarantee. A failure to cover every mandatory street
@@ -289,7 +308,7 @@ Scores of the other algorithms are the team's results. Beam search uses the
 * Moves are "nearest streets". Streets driven over on approach paths are
   cleaned only in the final assignment, not counted during the search.
 * The `rho` estimate is a single number for the whole instance. This is why the
-  ladder tries three scales, and it is the main reason for the small gaps on
+  ladder tries several scales, and it is the main reason for the small gaps on
   Ljubljana and Prishtina.
 * On the largest cities only `width = 1` is affordable in pure Python.
 ## References

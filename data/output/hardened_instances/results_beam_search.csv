@@ -1,0 +1,11 @@
+instance,algorithm,status,score,coverage,efficiency,seconds,note
+Johannesburg_instance,beam-search,VALID,0.483827,0.832276,0.251528,639.9,
+Ljubljana_instance,beam-search,VALID,0.484929,0.829485,0.255225,11.6,
+New-York_instance,beam-search,VALID,0.482947,0.833759,0.249072,261.0,
+Presheva_instance,beam-search,VALID,0.479124,0.832585,0.243483,0.0,
+Prishtina_instance,beam-search,VALID,0.481872,0.833312,0.247579,1.6,
+Shkupi_instance,beam-search,VALID,0.482030,0.840593,0.242988,3.0,
+Sydney_instance,beam-search,VALID,0.483071,0.833000,0.249786,1276.3,
+Tirana_instance,beam-search,VALID,0.481338,0.832895,0.246967,3.7,
+Ulqini_instance,beam-search,VALID,0.484395,0.836947,0.249360,0.6,
+Vienna_instance,beam-search,VALID,0.484193,0.829899,0.253723,85.8,
