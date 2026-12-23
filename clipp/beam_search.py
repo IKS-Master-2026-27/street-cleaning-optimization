@@ -5,8 +5,11 @@ state in the beam by one move (shortest path to a street + cleaning it); each
 vehicle proposes only its ``candidates`` nearest feasible streets, and only the
 ``width`` best children are kept (beam width).
 
-Phases follow the greedy baseline: mandatory streets by requirement 30, 20, 10,
-then optional streets with a positive score gain. States are ranked by an
+Mandatory streets come first, in one phase per vehicle size that is needed for
+them, then optional streets with a positive score gain. With a fleet of one size
+all mandatory streets form a single phase, so the city is not driven through
+three times. If that does not reach the highest possible score, the phases of the
+greedy baseline (requirement 30, 20, 10) are tried too. States are ranked by an
 estimate of the final score: score terms gained so far minus the time used,
 weighted by ``rho``. Deterministic: no randomness and no time limits.
 """
@@ -112,14 +115,30 @@ class _BeamSearch:
         if too_heavy:
             raise BeamSearchError(
                 f"no vehicle can clean mandatory streets {too_heavy[:10]}")
-        self.phases = [
-            (level, True, [s.id for s in mandatory if s.requirement == level])
-            for level in sorted({s.requirement for s in mandatory}, reverse=True)
-        ]
+
+        def phases(level_of) -> list[tuple[int, bool, list[int]]]:
+            levels: dict[int, list[int]] = {}
+            for s in mandatory:
+                levels.setdefault(level_of(s), []).append(s.id)
+            return [(level, True, levels[level]) for level in sorted(levels, reverse=True)]
+
+        by_vehicle = phases(lambda s: min(q for q in fleet if q >= s.requirement))
+        by_requirement = phases(lambda s: s.requirement)
         optional = [s.id for s in streets if s.category == "O"
                     and any(self.gain[q][s.id] > 0.0 for q in fleet)]
-        if optional:
-            self.phases.append((0, False, optional))
+        last = [(0, False, optional)] if optional else []
+        self.plans = [by_vehicle + last]  # phase lists tried by solve(), in order
+        if [ids for _, _, ids in by_requirement] != [ids for _, _, ids in by_vehicle]:
+            self.plans.append(by_requirement + last)
+        self.phases = self.plans[0]
+
+        # No solution can score more: every mandatory street and every optional
+        # street with a positive gain, each cleaned by the best vehicle size.
+        self.cap = 1.0 - model.alpha
+        for s in mandatory:
+            self.cap += max(self.gain[q][s.id] for q in fleet if q >= s.requirement)
+        for sid in optional:
+            self.cap += max(self.gain[q][sid] for q in fleet)
 
         # rho: optional value obtainable per spare fleet second, scaled by how
         # scarce time is (optional service time / spare time, at most 1). When
@@ -483,7 +502,7 @@ def settings(instance: Instance) -> list[tuple[int, int, float]]:
     """
     work = instance.num_streets * max(1, instance.num_vehicles)
     if work <= 20_000:
-        widths, scales = (1, 8, 32, 128), (0.5, 1.0, 2.0)
+        widths, scales = (1, 8, 32, 128), (0.5, 1.0, 2.0, 4.0, 8.0)
     elif work <= 2_000_000:
         widths, scales = (1, 4, 16), (0.5, 1.0, 2.0)
     elif work <= 10_000_000:
@@ -508,26 +527,28 @@ def solve(instance: Instance, width: int | None = None,
         ladder = settings(instance)
     search = _BeamSearch(instance)
     best, failures = None, []
-    for w, k, scale in ladder:
-        label = f"width={w} candidates={k} rho_scale={scale}"
-        try:
-            states = search.run(w, k, scale * search.rho0)
-        except BeamSearchError as exc:
-            failures.append(f"{label}: {exc}")
-            continue
-        states = states[:FINAL_CHECKS]
-        for state in states:
-            solution = search.to_solution(state, cache_paths=len(states) > 1)
-            errors = validate_solution(instance, solution)
-            if errors:
-                failures.append(f"{label}: {errors[0]}")
+    for phases in search.plans:
+        search.phases = phases
+        for w, k, scale in ladder:
+            label = f"width={w} candidates={k} rho_scale={scale}"
+            try:
+                states = search.run(w, k, scale * search.rho0)
+            except BeamSearchError as exc:
+                failures.append(f"{label}: {exc}")
                 continue
-            score = calculate_score(instance, solution).score
-            if best is None or score > best[0]:
-                best = (score, solution)
-        search.paths.clear()
-        if best is not None and best[0] >= 1.0 - 1e-12:
-            break  # the score cannot exceed 1
+            states = states[:FINAL_CHECKS]
+            for state in states:
+                solution = search.to_solution(state, cache_paths=len(states) > 1)
+                errors = validate_solution(instance, solution)
+                if errors:
+                    failures.append(f"{label}: {errors[0]}")
+                    continue
+                score = calculate_score(instance, solution).score
+                if best is None or score > best[0]:
+                    best = (score, solution)
+            search.paths.clear()
+            if best is not None and best[0] >= search.cap - 1e-12:
+                return best[1]  # proven optimal
     if best is None:
         raise BeamSearchError("beam search found no valid solution: "
                               + "; ".join(failures[:5]))
