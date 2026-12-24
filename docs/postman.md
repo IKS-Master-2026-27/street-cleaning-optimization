@@ -75,10 +75,34 @@ Postman uses less driving time than `dp-memo` on 91 instances and more on 7.
 All 100 solution files were read back from disk and accepted by the
 independent validator in `clipp/dp/objective.py`.
 
+## Mixed fleets
+
+With more than one vehicle type the solver builds one tour per type
+(`solve_mixed`). Every mandatory or optional street goes to the smallest
+vehicle type that can clean it, and the vehicles of that type share one tour
+over those streets. When the fleet has a vehicle of every requirement (S, M and
+L), each street is cleaned at exactly its requirement: no water is wasted, every
+optional street raises the score, and the score is 1.0 if the tours fit in T.
+
+### Race instances (24 December 2026)
+
+`data/input/AA-Gara/`: equal S/M/L fleet, 85% of the street length mandatory,
+alpha 0.4.
+
+| Instance | Junctions | Vehicles | Score | Routes used | Run time |
+|---|---:|---:|---:|---:|---:|
+| BR-Brasilia | 20,816 | 47 | 1.000000 | 12 | 1.3 s |
+| CN-Chongqing | 76,836 | 221 | 1.000000 | 65 | 7.7 s |
+| VN-Hanoi | 114,001 | 106 | 1.000000 | 18 | 8.5 s |
+
+The three solution files were read back from disk and accepted by both
+validators.
+
 ## Limits
 
-- Built for a fleet of one vehicle type. With a mixed fleet it only uses the
-  vehicles of the largest type, so the score is low; use another solver there.
-- On the synthetic instances A to E (mixed fleet, little time) one tour does not
+- With a mixed fleet the types do not help each other: if one type's streets do
+  not fit in that type's vehicles, its optional streets are dropped, and its
+  mandatory streets are not handed to a larger type.
+- On the synthetic instances A to E (mixed fleet, little time) the tours do not
   fit, and the `recursive` fallback fails on them as well.
 - The pairing in steps 2 and 4 is greedy, not a minimum-weight matching.

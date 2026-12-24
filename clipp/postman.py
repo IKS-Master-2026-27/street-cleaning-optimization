@@ -3,6 +3,7 @@
 See docs/postman.md.
 """
 
+import copy
 import random
 from heapq import heappop, heappush
 
@@ -151,6 +152,7 @@ class Postman:
         self.capacity = max(VEHICLE_CAPACITIES[t] for t in instance.vehicle_types)
         self.vehicles = [i for i, t in enumerate(instance.vehicle_types)
                          if VEHICLE_CAPACITIES[t] == self.capacity]
+        self.only = None    # mixed fleet: the street ids given to this vehicle type
         eligible = [s for s in instance.streets if s.category in "MO"]
         self._norm = (sum(s.length for s in eligible),
                       sum((30 - s.requirement) * s.length / 1000 for s in eligible))
@@ -176,6 +178,8 @@ class Postman:
     def required(self, with_optional: bool = True) -> list:
         chosen = []
         for s in self.instance.streets:
+            if self.only is not None and s.id not in self.only:
+                continue
             if s.category == "M":
                 if not self.servable(s):
                     raise PostmanError(f"mandatory street {s.id} cannot be served within T")
@@ -434,6 +438,12 @@ class Postman:
         return None
 
     def solve(self) -> Solution:
+        routes = {route.vehicle_id: route for route in self.class_routes()}
+        return Solution([routes.get(v) or self.route(v, [], None)
+                         for v in range(self.instance.num_vehicles)])
+
+    def class_routes(self) -> list:
+        """Routes of self.vehicles over the streets this vehicle type is given."""
         mandatory = self.required(with_optional=False)
         optional = [s for s in self.required() if s.category == "O"]
         # Nearest optional streets are kept first when not everything fits.
@@ -448,11 +458,10 @@ class Postman:
             raise PostmanError("the mandatory streets do not fit in the fleet's time")
         walk, pieces = found
         plan = dict(zip(self.vehicles, pieces))
-        routes = [self.route(v, walk, plan.get(v))
-                  for v in range(self.instance.num_vehicles)]
+        routes = [self.route(v, walk, plan.get(v)) for v in self.vehicles]
         if tenths < 10:
             self._clean_passed(routes, optional)
-        return Solution(routes)
+        return routes
 
     def _clean_passed(self, routes, optional) -> None:
         """Dropped optional streets are still cleaned where a route drives over them."""
@@ -467,8 +476,37 @@ class Postman:
                     route.cleaned_street_ids.append(sid)
 
 
+def solve_mixed(instance: Instance) -> Solution:
+    """Mixed fleet: one tour per vehicle type.
+
+    Every street goes to the smallest vehicle type that can clean it, so no
+    water is wasted when the fleet has a vehicle of each street's requirement.
+    """
+    base = Postman(instance)
+    capacities = sorted({VEHICLE_CAPACITIES[t] for t in instance.vehicle_types})
+    share = {capacity: set() for capacity in capacities}
+    for street in instance.streets:
+        if street.category in "MO":
+            for capacity in capacities:
+                if capacity >= street.requirement:
+                    share[capacity].add(street.id)
+                    break
+    routes = {}
+    for capacity in capacities:
+        part = copy.copy(base)
+        part.capacity = capacity
+        part.vehicles = [i for i, t in enumerate(instance.vehicle_types)
+                         if VEHICLE_CAPACITIES[t] == capacity]
+        part.only = share[capacity]
+        for route in part.class_routes():
+            routes[route.vehicle_id] = route
+    return Solution([routes[v] for v in range(instance.num_vehicles)])
+
+
 def solve(instance: Instance, **_ignored) -> Solution:
     try:
+        if len(set(instance.vehicle_types)) > 1:
+            return solve_mixed(instance)
         return Postman(instance).solve()
     except PostmanError:
         # Too tight for one tour (or a mixed fleet too small): the recursive
