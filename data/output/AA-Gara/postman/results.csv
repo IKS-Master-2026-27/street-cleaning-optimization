@@ -1,0 +1,4 @@
+instance,junctions,streets,vehicles,time_limit_s,status,score,coverage,efficiency,cleaned_length_m,water_waste,routes_used,longest_route_s,fleet_time_used,seconds
+BR-Brasilia,20816,27615,47,86259,VALID,1.0,1.000000,1.000000,1569429,0,12,86244,0.252,1.3
+CN-Chongqing,76836,105081,221,211014,VALID,1.0,1.000000,1.000000,20818694,0,65,211010,0.287,7.7
+VN-Hanoi,114001,140174,106,276492,VALID,1.0,1.000000,1.000000,8584395,0,18,276490,0.153,8.5
